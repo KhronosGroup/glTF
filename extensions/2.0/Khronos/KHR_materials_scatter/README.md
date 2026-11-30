@@ -5,8 +5,9 @@
 - Mike Bond, Adobe [@miibond](https://github.com/MiiBond)
 - Tobias Haeussler, Dassault Systèmes [@proog128](https://github.com/proog128)
 - Bastian Sdorra, Dassault Systèmes [@bsdorra](https://github.com/bsdorra)
+- Ed Mackey, AGI [@emackey](https://github.com/emackey)
 
-Copyright 2025 The Khronos Group Inc. All Rights Reserved. glTF is a trademark of The Khronos Group Inc.
+Copyright 2026 The Khronos Group Inc. All Rights Reserved. glTF is a trademark of The Khronos Group Inc.
 See [Appendix](#appendix-full-khronos-copyright-statement) for full Khronos Copyright Statement.
 
 ## Status
@@ -48,6 +49,10 @@ Written against the glTF 2.0 spec. This extension has no effect unless combined 
     - [KHR\_materials\_transmission](#khr_materials_transmission)
     - [KHR\_materials\_volume](#khr_materials_volume)
     - [KHR\_materials\_ior](#khr_materials_ior)
+  - [Replaced Extension Guidelines](#replaced-extension-guidelines)
+    - [KHR\_materials\_diffuse\_transmission](#khr_materials_diffuse_transmission)
+  - [Implementation](#implementation)
+    - [Anisotropic Phase Function](#anisotropic-phase-function)
   - [Schema](#schema)
   - [References](#references)
   - [Appendix: Full Khronos Copyright Statement](#appendix-full-khronos-copyright-statement)
@@ -364,19 +369,21 @@ When `KHR_materials_ior` is present, it sets the IOR for Fresnel calculations at
 When used in glTF's thin-walled mode (when `KHR_materials_volume` is either not present, or is inert due to `thicknessFactor` being zero), this extension is intended to be a 1:1 replacement for the draft `KHR_materials_diffuse_transmission`. Users of the older draft in thin-walled mode may upgrade to this extension using the following guidelines:
 
 - `diffuseTransmissionFactor` moves to `KHR_materials_transmission` and becomes **`transmissionFactor`**.
-- `diffuseTransmissionTexture` moves to `KHR_materials_transmission` and becomes **`transmissionTexture`**, and the texture contents must move from the alpha channel to the red channel (possibly of a new, separate image).
-- `diffuseTransmissionColorFactor`  moves to `KHR_materials_scatter` and becomes **`multiscatterColorFactor`**.
-- `diffuseTransmissionColorTexture`  moves to `KHR_materials_scatter` and becomes **`multiscatterColorTexture`** using the same RGB texture channels for the color.
+- `diffuseTransmissionTexture` moves to `KHR_materials_transmission` and becomes **`transmissionTexture`**, and the texture contents must move from the alpha channel to the red channel of a new, separate image.
+- `diffuseTransmissionColorFactor` moves to `KHR_materials_scatter` and becomes **`multiscatterColorFactor`**.
+- `diffuseTransmissionColorTexture` moves to `KHR_materials_scatter` and becomes **`multiscatterColorTexture`** using the same RGB texture channels for the color.
 - A new parameter **`scatterStrengthFactor`** is introduced. Set it to `1.0`, indicating fully diffuse transmission (as opposed to specular transmission, which is the default transmission).
+  - An exception to this is when `KHR_materials_transmission` was used by the original model prior to conversion. Its strength takes precedence over diffuse transmission, so for example an original specular transmission strength of `0.25` would yield a scatter strength of `0.75` here.
 - A new parameter **`scatterAnisotropy`** is introduced. Set it to `0.999`, indicating forward-scattering only, to match the old behavior of `KHR_materials_diffuse_transmission`.
 
-Opposite from thin-walled mode, glTF also offers a volumetric material mode. Note that `KHR_materials_diffuse_transmission` could previously be used along the surface edges of a volumetric material, but the results did not correspond well to the behavior of real-world physical materials. It is recommended to drop `KHR_materials_diffuse_transmission` in favor of `KHR_materials_scatter` in both modes, embracing the fully volumetric definition of scattering when volumetric mode in use, and extending the thin-walled mode with an explicit scatter anisotropy.
+Opposite from thin-walled mode, glTF also offers a volumetric material mode. Note that `KHR_materials_diffuse_transmission` could previously be used along the surface edges of a volumetric material, but the results did not correspond well to the behavior of real-world physical materials. It is recommended to drop `KHR_materials_diffuse_transmission` in favor of `KHR_materials_scatter` in both modes, embracing the fully volumetric definition of scattering when volumetric mode is in use, and extending the thin-walled mode with an explicit scatter anisotropy.
 
 ## Implementation
 
 **This section is non-normative**
 
 ### Anisotropic Phase Function
+
 A very common single-channel phase function in wide use is the Henyey-Greenstein phase function, $p(\mathbf{v}, \mathbf{l}; g)$, which determines the probability density of outgoing directions $\mathbf{l}$ given an incident direction $\mathbf{v}$ at each volumetric scattering event:
 
 $$
@@ -399,7 +406,7 @@ The parameter $g$ maps directly to `scatterAnisotropy`where $g = 0$ gives isotro
 
 ## Appendix: Full Khronos Copyright Statement
 
-Copyright 2025 The Khronos Group Inc.
+Copyright 2026 The Khronos Group Inc.
 
 Some parts of this Specification are purely informative and do not define requirements
 necessary for compliance and so are outside the Scope of this Specification. These
