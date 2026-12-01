@@ -20,6 +20,7 @@
             "description": "Offset added to non-special micromap indices before lookup.",
             "gltf_detailedDescription": "Added to each non-special lookup value before indexing into the micromap triangles array. Defaults to 0.",
             "minimum": 0,
+            "maximum": 4294967295,
             "default": 0
         },
         "extensions": { },
