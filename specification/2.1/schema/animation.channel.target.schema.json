@@ -28,6 +28,10 @@
                     "const": "translation"
                 },
                 {
+                    "title": "Visible",
+                    "const": "visible"
+                },
+                {
                     "title": "Weights",
                     "const": "weights"
                 },
