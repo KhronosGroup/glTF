@@ -735,10 +735,15 @@ In this example, the `buffers` and `bufferViews` arrays have only one element ea
 
 Indices **MUST** be non-negative integer numbers. Indices **MUST** always point to existing array elements, i.e., they **MUST** be less than the length of the corresponding arrays.
 
-[[names-and-unique-ids]]
-== Names and Unique IDs
+[[names]]
+== Names
 
-Optional _names_ serve application-specific purposes such as display. Any top-level glTF object **MAY** have a `name` string property for this purpose. These property values are not guaranteed to be unique, as they are intended to contain values created when the asset was authored.
+Optional _names_ serve application-specific purposes such as display. Any top-level glTF object **MAY** have a `name` string property for this purpose.
+
+These property values are not guaranteed to be unique, as they are intended to contain values created when the asset was authored. Whereas indices are used for internal glTF references, and unique IDs are for external references, names are not suitable for deterministic referencing.
+
+[[unique-ids]]
+== Unique IDs
 
 Optional file-unique IDs (UIDs) **MAY** be added to the top-level `uniqueIds` object. Each key is a UID and **MUST** be unique within that object. Unique IDs **MUST NOT** be empty strings and **MUST NOT** contain the following characters: `"`, `#`, `*`, `,`, `.`, `:`, `|`, `?`, `@`, `<`, `>`, `{`, `}`, `[`, `]`, `/`, literal `\`, literal `%`, or any control characters.
 
