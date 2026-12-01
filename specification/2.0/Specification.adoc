@@ -690,8 +690,8 @@ The optional `copyright` and `generator` properties provide additional metadata.
 ----
 ====
 
-[[indices-and-names]]
-== Indices and Names
+[[indices]]
+== Indices
 
 Entities of a glTF asset are referenced by their indices in corresponding arrays.
 
@@ -722,7 +722,12 @@ In this example, the `buffers` and `bufferViews` arrays have only one element ea
 
 Indices **MUST** be non-negative integer numbers. Indices **MUST** always point to existing array elements, i.e., they **MUST** be less than the length of the corresponding arrays.
 
-Whereas indices are used for internal glTF references, optional _names_ serve application-specific purposes such as display. Any top-level glTF object **MAY** have a `name` string property for this purpose. These property values are not guaranteed to be unique, as they are intended to contain values created when the asset was authored.
+[[names]]
+== Names
+
+Optional _names_ serve application-specific purposes such as display. Any top-level glTF object **MAY** have a `name` string property for this purpose.
+
+These property values are not guaranteed to be unique, as they are intended to contain values created when the asset was authored. Whereas indices are used for internal glTF references, names are not suitable for deterministic referencing.
 
 [[coordinate-system-and-units]]
 == Coordinate System and Units
