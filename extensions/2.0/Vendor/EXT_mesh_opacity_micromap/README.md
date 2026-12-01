@@ -144,7 +144,7 @@ The extension object has the following properties:
 |-|------|-------------|----------|
 | **micromap** | `integer` | The index of the micromap in the root `micromaps` array. | :white_check_mark: Yes |
 | **micromapIndices** | `integer` | The index of the accessor containing one micromap index per triangle of the mesh primitive. See [Micromap Indices](#micromap-indices). | No |
-| **micromapBaseTriangle** | `integer` | The offset added to each micromap index that is not a special index. | No, default: `0` |
+| **micromapBaseTriangle** | `integer` | The offset added to each micromap index that is not a special index. **MUST** be in the range [0, 4294967295]. | No, default: `0` |
 
 A mesh primitive using this extension **MUST** have a `mode` of `4` (TRIANGLES).
 
@@ -235,7 +235,7 @@ Each triangle `t` of a primitive is associated with a lookup value `m`:
 - When `micromapIndices` is defined, `m` is element `t` of the accessor.
 - When `micromapIndices` is undefined, `m` is equal to `t`.
 
-If `m` is a [special index](#special-indices), triangle `t` has the uniform opacity state given by that index and does not reference a micromap triangle. Otherwise, triangle `t` uses micromap triangle `m + micromapBaseTriangle` of the referenced micromap. This value **MUST** be less than the number of micromap triangle records of the micromap.
+If `micromapIndices` is defined and `m` is a [special index](#special-indices), triangle `t` has the uniform opacity state given by that index and does not reference a micromap triangle. Otherwise, triangle `t` uses micromap triangle `m + micromapBaseTriangle` of the referenced micromap. This sum is computed with both arguments casted to 32-bit unsigned integers; the sum **MUST** not overflow, and the sum **MUST** be less than the number of micromap triangle records of the micromap.
 
 > [!NOTE]
 > `micromapBaseTriangle` allows concatenating multiple micromap buffers into one.
@@ -258,13 +258,12 @@ Several triangles, including triangles of different primitives, **MAY** use the 
 When defined, the `micromapIndices` accessor **MUST** meet the following requirements:
 
 - Its `type` **MUST** be `SCALAR`.
-- Its `componentType` **MUST** be `5121` (UNSIGNED_BYTE), `5123` (UNSIGNED_SHORT), or `5125` (UNSIGNED_INT).
-- Its `normalized` property **MUST NOT** be set to `true`.
+- Its effective component type **MUST** be *uint8*, *uint16*, or *uint32*.
 - Its `count` **MUST** be equal to the number of triangles of the primitive.
 
 As for all accessors that do not contain vertex attributes, the elements of this accessor are tightly packed and its buffer view **MUST NOT** define `byteStride` or `target`.
 
-Special indices are stored as the two's-complement bit patterns of their signed values (for example, `-1` is stored as `255`, `65535`, or `4294967295` for UNSIGNED_BYTE, UNSIGNED_SHORT, or UNSIGNED_INT, respectively). Elements that are not special indices are therefore less than $2^n - 4$, where $n$ is the bit width of the component type.
+Special indices are stored as the two's-complement bit patterns of their signed values (for example, `-1` is stored as `255`, `65535`, or `4294967295` for *uint8*, *uint16*, or *uint32*, respectively). Elements that are not special indices are therefore less than $2^n - 4$, where $n$ is the bit width of the component type.
 
 ## Interaction with Materials
 
