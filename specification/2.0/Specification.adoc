@@ -4,7 +4,11 @@
 
 // :regtitle: is explained in
 // https://discuss.asciidoctor.org/How-to-add-markup-to-author-information-in-document-title-td6488.html
-= glTF{tmtitle} 2.0 Specification
+
+:major_version: 2
+:minor_version: 0
+:version: {major_version}.{minor_version}
+= glTF{tmtitle} {version} Specification
 :tmtitle: pass:q,r[^™^]
 :regtitle: pass:q,r[^®^]
 The Khronos{regtitle} 3D Formats Working Group
@@ -345,7 +349,7 @@ https://www.iana.org/assignments/media-types/image/png
 [[motivation]]
 == Motivation and Design Goals (Informative)
 
-glTF is an open interoperable 3D asset "`transmission`" format that is compact and efficient to process and render at runtime. glTF 2.0 is designed to be vendor- and runtime-neutral, usable by a wide variety of native and web-based engines and applications regardless of underlying platforms and 3D graphics APIs.
+glTF is an open interoperable 3D asset "`transmission`" format that is compact and efficient to process and render at runtime. glTF {version} is designed to be vendor- and runtime-neutral, usable by a wide variety of native and web-based engines and applications regardless of underlying platforms and 3D graphics APIs.
 
 glTF's focus on runtime efficiency differs from the design goals of typical 3D "`authoring`" formats. Authoring formats are typically more verbose, with higher processing overheads, to carry authoring data that is no longer needed after iterative design is complete. glTF is complementary to authoring formats, providing a common, interoperable distillation target for publishing 3D assets to a wide audience of end users.
 
@@ -363,9 +367,9 @@ glTF has been designed to meet the following goals:
 
 * **Extensibility.** glTF is fully extensible, enabling the addition of both general-purpose and vendor-specific extensions, including geometry and texture compression. Widely adopted extensions may be considered for integration into future versions of the glTF Specification.
 
-The following are outside the scope of glTF 2.0:
+The following are outside the scope of glTF {version}:
 
-* **glTF is not a streaming format.** The binary data in glTF is inherently streamable, and the buffer design allows for fetching data incrementally, but there are no other streaming constructs in glTF 2.0.
+* **glTF is not a streaming format.** The binary data in glTF is inherently streamable, and the buffer design allows for fetching data incrementally, but there are no other streaming constructs in glTF {version}.
 
 * **glTF is not an authoring format.** glTF deliberately does not retain 3D authoring information, in order to preserve runtime efficiency; however glTF files may be ingested by 3D authoring tools for remixing.
 
@@ -387,7 +391,7 @@ A valid glTF asset **MUST** specify its version.
 [[versioning]]
 == Versioning
 
-This Specification defines glTF version 2.0, that is, major version 2 and minor version 0.
+This Specification defines glTF version {version}, that is, major version {major_version} and minor version {minor_version}.
 
 Any updates made to the glTF Specification in subsequent minor versions (while keeping the major version) **MUST** be backward and forward compatible.
 
@@ -432,11 +436,11 @@ Although the glTF Specification does not define any subset of the <<json,JSON>> 
 ====
 These two examples represent the same glTF JSON data.
 
-[source,json]
+[source,json,subs="attributes+"]
 -----
 {
     "asset": {
-        "version": "2.0"
+        "version": "{version}"
     },
     "nodes": [
         {
@@ -449,11 +453,11 @@ These two examples represent the same glTF JSON data.
 }
 -----
 
-[source,json]
+[source,json,subs="attributes+"]
 -----
 {
     "asset": {
-        "version": "2.0"
+        "version": "{version}"
     },
     "nodes": [
         {
@@ -678,13 +682,13 @@ The optional `copyright` and `generator` properties provide additional metadata.
 [NOTE]
 .Example
 ====
-[source,json]
+[source,json,subs="attributes+"]
 ----
 {
     "asset": {
         "copyright": "Public domain",
         "generator": "My glTF exporter v2.0",
-        "version": "2.0"
+        "version": "{version}"
     }
 }
 ----
@@ -769,7 +773,7 @@ Chromaticity coordinates define the interpretation of each primary color channel
 [[scenes-overview]]
 === Overview
 
-glTF 2.0 assets **MAY** contain zero or more _scenes_, the set of visual objects to render.
+glTF {version} assets **MAY** contain zero or more _scenes_, the set of visual objects to render.
 
 Scenes are defined in the `scenes` array. A scene is defined by a set of root nodes, i.e., nodes that are not descendants of any node. The indices of the scene's root nodes are defined in the `nodes` array property of the scene. All elements of the `nodes` array **MUST** be unique. The same root nodes **MAY** appear in multiple scenes.
 
@@ -1910,7 +1914,7 @@ The following example shows a mesh with three primitives and two morph targets. 
 [NOTE]
 .Implementation Note
 ====
-A significant number of authoring and client implementations associate names with morph targets. While the glTF 2.0 Specification currently does not provide a way to specify names, many tools add a `targetNames` array of strings to the `extras` object of the mesh containing the morph targets. The number of elements of the `targetNames` array is equal to the number of morph targets of the mesh.
+A significant number of authoring and client implementations associate names with morph targets. While the glTF {version} Specification currently does not provide a way to specify names, many tools add a `targetNames` array of strings to the `extras` object of the mesh containing the morph targets. The number of elements of the `targetNames` array is equal to the number of morph targets of the mesh.
 ====
 
 [[morph-targets-storage]]
@@ -2088,7 +2092,7 @@ Client implementations **MAY** support only a single set of up to four weights a
 [[skins-overview]]
 ==== Overview
 
-glTF 2.0 mesh primitives support linear blend skinning via skin objects, joint hierarchies, and designated vertex attributes.
+glTF {version} mesh primitives support linear blend skinning via skin objects, joint hierarchies, and designated vertex attributes.
 
 Skins are stored in the `skins` array of the asset. Each skin contains a **REQUIRED** `joints` property that lists the indices of nodes used as joints and an **OPTIONAL** `inverseBindMatrices` property that points to an accessor with inverse bind matrix data.
 
@@ -2314,12 +2318,12 @@ The example below instantiates a mesh with a skin. The rotation of node 1 and th
 [[texture-data-overview]]
 === Overview
 
-glTF 2.0 separates texture access into three distinct types of objects: textures, images, and samplers.
+glTF {version} separates texture access into three distinct types of objects: textures, images, and samplers.
 
 [[textures]]
 === Textures
 
-glTF 2.0 supports only static 2D textures.
+glTF {version} supports only static 2D textures.
 
 Textures are stored in the asset's `textures` array. A texture is defined by the `source` and `sampler` properties that define the texture's image and sampler, respectively.
 
@@ -2378,7 +2382,7 @@ image::figures/texcoords.svg[pdfwidth=3in,align=left]
 
 Image objects are stored in the asset's `images` array.
 
-An image object represents a reference to an image resource. The glTF 2.0 Specification supports only image resources stored in PNG and JPEG image formats (further defined below).
+An image object represents a reference to an image resource. The glTF {version} Specification supports only image resources stored in PNG and JPEG image formats (further defined below).
 
 Image resources of unknown formats cannot be used by glTF textures unless explicitly enabled by extensions or future Specification versions. However, such image resources **MAY** be present in glTF assets.
 
@@ -3099,20 +3103,20 @@ The value of the `zfar` property **MUST** be greater than zero and greater than 
 [[animations-overview]]
 === Overview
 
-glTF 2.0 supports animating node properties, such as transforms and morph target weights.
+glTF {version} supports animating node properties, such as transforms and morph target weights.
 
 Animation of skinned mesh primitives is achieved by targeting transforms of the nodes used as joints by the corresponding skin objects or ancestors of those nodes.
 
 [NOTE]
 .Implementation Note
 ====
-glTF 2.0 defines only storage of animation keyframes, so this Specification does not define any runtime behavior, such as order of playing, auto-start, loops, mapping of timelines, etc. When loading a glTF 2.0 asset, client implementations may select an animation entry and pause it on the first frame, play it automatically, or ignore all animations until further user requests. When a playing animation is stopped, client implementations may reset the scene to the initial state or freeze it at the current frame.
+glTF {version} defines only storage of animation keyframes, so this Specification does not define any runtime behavior, such as order of playing, auto-start, loops, mapping of timelines, etc. When loading a glTF {version} asset, client implementations may select an animation entry and pause it on the first frame, play it automatically, or ignore all animations until further user requests. When a playing animation is stopped, client implementations may reset the scene to the initial state or freeze it at the current frame.
 ====
 
 [NOTE]
 .Implementation Note
 ====
-glTF 2.0 does not specifically define how an animation will be used when imported, but as a best practice, it is recommended that each animation be self-contained as an action. For example, "`Walk`" and "`Run`" animations might each contain multiple channels targeting a model's various bones. The client implementation may choose when to play any of the available animations.
+glTF {version} does not specifically define how an animation will be used when imported, but as a best practice, it is recommended that each animation be self-contained as an action. For example, "`Walk`" and "`Run`" animations might each contain multiple channels targeting a model's various bones. The client implementation may choose when to play any of the available animations.
 ====
 
 Animations are stored in the `animations` array of the asset. An animation is defined as a set of animation channels, i.e., the asset's properties being animated, and a set of animation samplers, i.e., keyframe data.
@@ -3857,8 +3861,8 @@ ifndef::revdate[]
 .Note
 ====
 This section is auto-generated and will be a broken link when previewing.
-View the full https://www.khronos.org/registry/glTF/specs/2.0/glTF-2.0.html#properties-reference[Properties Reference Section].
-To suggest changes, open a pull request to edit the https://github.com/KhronosGroup/glTF/tree/main/specification/2.0/schema[JSON Schema Files].
+View the full https://www.khronos.org/registry/glTF/specs/{version}/glTF-{version}.html#properties-reference[Properties Reference Section].
+To suggest changes, open a pull request to edit the https://github.com/KhronosGroup/glTF/tree/main/specification/{version}/schema[JSON Schema Files].
 ====
 endif::[]
 
@@ -3933,8 +3937,8 @@ ifndef::revdate[]
 .Note
 ====
 This section is auto-generated, and will be a broken link when previewing.
-View the full https://www.khronos.org/registry/glTF/specs/2.0/glTF-2.0.html#appendix-a-json-schema-reference[JSON Schema Reference].
-To suggest changes, open a Pull Request to edit the https://github.com/KhronosGroup/glTF/tree/main/specification/2.0/schema[JSON Schema Files].
+View the full https://www.khronos.org/registry/glTF/specs/{version}/glTF-{version}.html#appendix-a-json-schema-reference[JSON Schema Reference].
+To suggest changes, open a Pull Request to edit the https://github.com/KhronosGroup/glTF/tree/main/specification/{version}/schema[JSON Schema Files].
 ====
 endif::[]
 
@@ -3948,7 +3952,7 @@ include::JsonSchemaReference.adoc[]
 [[appendix-b-brdf-implementation-general]]
 == General
 
-This chapter presents the bidirectional reflectance distribution function (BRDF) of the glTF 2.0 metallic-roughness material. The BRDF describes the reflective properties of the surface of a physically based material. For a pair of directions, the BRDF returns how much light from the incoming direction is reflected from the surface in the outgoing direction.
+This chapter presents the bidirectional reflectance distribution function (BRDF) of the glTF {version} metallic-roughness material. The BRDF describes the reflective properties of the surface of a physically based material. For a pair of directions, the BRDF returns how much light from the incoming direction is reflected from the surface in the outgoing direction.
 
 [NOTE]
 .Note
@@ -4103,7 +4107,7 @@ ifndef::revdate[]
 .Note
 ====
 This section contains formulas that may not display correctly in all preview tools.
-View the full https://www.khronos.org/registry/glTF/specs/2.0/glTF-2.0.html#specular-brdf[Specular BRDF Section].
+View the full https://www.khronos.org/registry/glTF/specs/{version}/glTF-{version}.html#specular-brdf[Specular BRDF Section].
 ====
 endif::[]
 
@@ -4174,7 +4178,7 @@ ifndef::revdate[]
 .Note
 ====
 This section contains formulas that may not display correctly in all preview tools.
-View the full https://www.khronos.org/registry/glTF/specs/2.0/glTF-2.0.html#diffuse-brdf[Diffuse BRDF Section].
+View the full https://www.khronos.org/registry/glTF/specs/{version}/glTF-{version}.html#diffuse-brdf[Diffuse BRDF Section].
 ====
 endif::[]
 
@@ -4202,7 +4206,7 @@ ifndef::revdate[]
 .Note
 ====
 This section contains formulas that may not display correctly in all preview tools.
-View the full https://www.khronos.org/registry/glTF/specs/2.0/glTF-2.0.html#fresnel[Fresnel Section].
+View the full https://www.khronos.org/registry/glTF/specs/{version}/glTF-{version}.html#fresnel[Fresnel Section].
 ====
 endif::[]
 
