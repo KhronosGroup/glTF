@@ -3558,6 +3558,8 @@ Since matrix decomposition is generally ambiguous, animating only one property c
 
 If the target's `node` property is defined and the value of the `path` property is one of `"translation"`, `"rotation"`, `"scale"`, or `"weights"`, the property **MUST** be animatable as defined above.
 
+If the asset's minimum version is greater than or equal to `"2.1"`, animatable properties of all nodes include `"visible"`.
+
 [NOTE]
 .Examples
 ====
@@ -3590,11 +3592,14 @@ The sampler's output accessor **MUST** be compatible with the animated property 
                                            _unorm8_ +
                                            _snorm16_ +
                                            _unorm16_                         | Morph target weights
+| `"visible"`     | `"SCALAR"`           | _uint8_                           | Visibility toggle
 |====
 
 The output accessor **MUST** provide the exact number of elements needed for all keyframes defined by the animation sampler and target. If the animated property is `"weights"`, its array length is equal to the number of the mesh's morph targets; other animatable properties defined in this Specification are not arrays.
 
 If the animated property is `"rotation"`, quaternions provided by the output accessor **MUST** be unit within the margin of floating-point precision.
+
+If the animated property is `"visible"`, the sampler's interpolation mode **MUST** be `"STEP"`. Any non-zero value provided by the output accessor sets the property to true, and a zero value sets the property to false.
 
 [[animations-usage]]
 === Applying Animation Data
