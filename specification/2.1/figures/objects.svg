@@ -67,7 +67,7 @@
     <path d="M228 225V245H160v14" marker-end="url(#m)"/>
     <path d="M252 225V245H340v14" marker-end="url(#m)"/>
     <path d="M260 140V155H340v14" marker-end="url(#m)"/>
-    <path d="M275 110h15V75H399" marker-end="url(#m)"/>
+    <path d="M275 110h65V75H399" marker-end="url(#m)"/>
     <path d="M280 125H440V169" marker-end="url(#m)"/>
     <path d="M280 75a15 15 0 0 0 10.61-25.61" marker-end="url(#m)"/>
     <path d="M290.61 49.39A15 15 0 0 0 265 60"/>
