@@ -235,7 +235,7 @@ Each triangle `t` of a primitive is associated with a lookup value `m`:
 - When `micromapIndices` is defined, `m` is element `t` of the accessor.
 - When `micromapIndices` is undefined, `m` is equal to `t`.
 
-If `micromapIndices` is defined and `m` is a [special index](#special-indices), triangle `t` has the uniform opacity state given by that index and does not reference a micromap triangle. Otherwise, triangle `t` uses micromap triangle `m + micromapBaseTriangle` of the referenced micromap. This sum is computed with both arguments casted to 32-bit unsigned integers; the sum **MUST** not overflow, and the sum **MUST** be less than the number of micromap triangle records of the micromap.
+If `micromapIndices` is defined and `m` is a [special index](#special-indices), triangle `t` has the uniform opacity state given by that index and does not reference a micromap triangle. Otherwise, triangle `t` uses micromap triangle `m + micromapBaseTriangle` of the referenced micromap. This sum is computed with both arguments casted to 64-bit unsigned integers, and the sum **MUST** be less than the number of micromap triangle records of the micromap.
 
 > [!NOTE]
 > `micromapBaseTriangle` allows concatenating multiple micromap buffers into one.
