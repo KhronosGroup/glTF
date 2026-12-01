@@ -1,8 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="576" height="569" viewBox="-2 -2 384 379" font-family="sans-serif" text-anchor="middle" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" width="741" height="689" viewBox="-2 -2 494 459" font-family="sans-serif" text-anchor="middle" font-size="12">
   <defs>
     <rect id="r70x30" width="70" height="30" rx="3" ry="3" fill="#e0e0e0" stroke="#000"/>
+    <rect id="r70x50" width="70" height="50" rx="3" ry="3" fill="#e0e0e0" stroke="#000"/>
     <rect id="r80x30" width="80" height="30" rx="3" ry="3" fill="#f5f5f5" stroke="#000"/>
+    <rect id="r80x50" width="80" height="50" rx="3" ry="3" fill="#f5f5f5" stroke="#000"/>
     <rect id="r80x60" width="80" height="60" rx="3" ry="3" fill="#f5f5f5" stroke="#000"/>
+    <rect id="r80x80" width="80" height="80" rx="3" ry="3" fill="#f5f5f5" stroke="#000"/>
     <rect id="r80x95" width="80" height="95" rx="3" ry="3" fill="#f5f5f5" stroke="#000"/>
     <marker id="m" orient="auto-start-reverse" overflow="visible">
       <path d="m0 0-6-3 1.75 3L-6 3Z" stroke="#000"/>
@@ -14,49 +17,66 @@
   <text x="40" y="104">Channel</text>
   <use href="#r70x30" x="5" y="120"/>
   <text x="40" y="139">Sampler</text>
-  <use href="#r80x30" x="100" y="120"/>
-  <text x="140" y="139">Skin</text>
-  <use href="#r80x30" x="100" y="210"/>
-  <text x="140" y="229">Accessor</text>
-  <use href="#r80x30" x="100" y="270"/>
-  <text x="140" y="289">Buffer View</text>
-  <use href="#r80x30" x="100" y="330"/>
-  <text x="140" y="349">Buffer</text>
+  <use href="#r80x30" x="100" y="170"/>
+  <text x="140" y="189">Skin</text>
+  <use href="#r80x30" x="100" y="260"/>
+  <text x="140" y="279">Accessor</text>
+  <use href="#r80x30" x="100" y="320"/>
+  <text x="140" y="339">Buffer View</text>
+  <use href="#r80x30" x="100" y="380"/>
+  <text x="140" y="399">Buffer</text>
   <use href="#r80x30" x="200"/>
   <text x="240" y="19">Scene</text>
-  <use href="#r80x30" x="200" y="60"/>
+  <use href="#r80x80" x="200" y="60"/>
   <text x="240" y="79">Node</text>
-  <use href="#r80x60" x="200" y="120"/>
-  <text x="240" y="139">Mesh</text>
-  <use href="#r70x30" x="205" y="145"/>
-  <text x="240" y="164">Primitive</text>
-  <use href="#r80x30" x="200" y="300"/>
-  <text x="240" y="319">Sampler</text>
-  <use href="#r80x30" x="300" y="120"/>
-  <text x="340" y="139">Camera</text>
-  <use href="#r80x30" x="300" y="210"/>
-  <text x="340" y="229">Material</text>
-  <use href="#r80x30" x="300" y="270"/>
-  <text x="340" y="289">Texture</text>
-  <use href="#r80x30" x="300" y="330"/>
-  <text x="340" y="349">Image</text>
+  <use href="#r70x50" x="205" y="85"/>
+  <text x="240" y="104">Bounding</text>
+  <text x="240" y="124">Volume</text>
+  <use href="#r80x60" x="200" y="170"/>
+  <text x="240" y="189">Mesh</text>
+  <use href="#r70x30" x="205" y="195"/>
+  <text x="240" y="214">Primitive</text>
+  <use href="#r80x30" x="200" y="350"/>
+  <text x="240" y="369">Sampler</text>
+  <use href="#r80x30" x="300" y="170"/>
+  <text x="340" y="189">Camera</text>
+  <use href="#r80x30" x="300" y="260"/>
+  <text x="340" y="279">Material</text>
+  <use href="#r80x30" x="300" y="320"/>
+  <text x="340" y="339">Texture</text>
+  <use href="#r80x30" x="300" y="380"/>
+  <text x="340" y="399">Image</text>
+  <use href="#r80x30" x="400" y="60"/>
+  <text x="440" y="79">Shape</text>
+  <use href="#r80x50" x="400" y="170"/>
+  <text x="440" y="189">External</text>
+  <text x="440" y="209">Asset</text>
+  <use href="#r80x60" x="400" y="380"/>
+  <text x="440" y="399">File</text>
+  <use href="#r70x30" x="405" y="405"/>
+  <text x="440" y="424">Alias</text>
   <g fill="none" stroke="#000">
     <path d="M75 100H90V75H199" marker-end="url(#m)"/>
-    <path d="M75 135H90V195H120v14" marker-end="url(#m)"/>
-    <path d="M140 150v59" marker-end="url(#m)"/>
-    <path d="M140 240v29" marker-end="url(#m)"/>
-    <path d="M140 300v29" marker-end="url(#m)"/>
+    <path d="M75 135H90V245H120v14" marker-end="url(#m)"/>
+    <path d="M140 200v59" marker-end="url(#m)"/>
+    <path d="M140 290v29" marker-end="url(#m)"/>
+    <path d="M140 350v29" marker-end="url(#m)"/>
     <path d="M240 30v29" marker-end="url(#m)"/>
-    <path d="M220 91V105H140v14" marker-end="url(#m)" marker-start="url(#m)"/>
-    <path d="M240 90v29" marker-end="url(#m)"/>
-    <path d="M228 175V195H160v14" marker-end="url(#m)"/>
-    <path d="M252 175V195H340v14" marker-end="url(#m)"/>
-    <path d="M260 90V105H340v14" marker-end="url(#m)"/>
+    <path d="M220 141V155H140v14" marker-end="url(#m)" marker-start="url(#m)"/>
+    <path d="M240 140v29" marker-end="url(#m)"/>
+    <path d="M228 225V245H160v14" marker-end="url(#m)"/>
+    <path d="M252 225V245H340v14" marker-end="url(#m)"/>
+    <path d="M260 140V155H340v14" marker-end="url(#m)"/>
+    <path d="M275 110h15V75H399" marker-end="url(#m)"/>
+    <path d="M280 125H440V169" marker-end="url(#m)"/>
     <path d="M280 75a15 15 0 0 0 10.61-25.61" marker-end="url(#m)"/>
     <path d="M290.61 49.39A15 15 0 0 0 265 60"/>
-    <path d="M300 285H240v14" marker-end="url(#m)"/>
-    <path d="M340 240v29" marker-end="url(#m)"/>
-    <path d="M340 300v29" marker-end="url(#m)"/>
-    <path d="M340 360v15H85V285h14" stroke-dasharray="3 3" marker-end="url(#m)"/>
+    <path d="M300 335H240v14" marker-end="url(#m)"/>
+    <path d="M340 290v29" marker-end="url(#m)"/>
+    <path d="M340 350v29" marker-end="url(#m)"/>
+    <path d="M340 410v15H85V340h14" stroke-dasharray="3 3" marker-end="url(#m)"/>
+    <path d="M440 220v159" marker-end="url(#m)"/>
+    <path d="M440 440v15H70V330h29" stroke-dasharray="3 3" marker-end="url(#m)"/>
+    <path d="M475 420h15V395H481" marker-end="url(#m)"/>
   </g>
 </svg>
