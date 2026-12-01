@@ -190,7 +190,7 @@ The following pointer templates represent mutable properties defined in the core
 | `/materials/{}/pbrMetallicRoughness/roughnessFactor` | `float`
 | `/nodes/{}/boundingVolume/rotation`                  | `float4`
 | `/nodes/{}/boundingVolume/scale`                     | `float3`
-| `/nodes/{}/boundingVolume/translation                | `float3`
+| `/nodes/{}/boundingVolume/translation`               | `float3`
 | `/nodes/{}/rotation`                                 | `float4`
 | `/nodes/{}/scale`                                    | `float3`
 | `/nodes/{}/translation`                              | `float3`
