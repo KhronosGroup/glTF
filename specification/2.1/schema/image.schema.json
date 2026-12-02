@@ -25,6 +25,10 @@
                     "const": "image/png"
                 },
                 {
+                    "title": "WebP",
+                    "const": "image/webp"
+                },
+                {
                     "title": "Custom Media Type",
                     "type": "string"
                 }
