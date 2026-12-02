@@ -55,6 +55,12 @@
             "default": [ 0.0, 0.0, 0.0 ],
             "description": "The linear factors for the emissive color of the material."
         },
+        "emissiveStrength": {
+            "type": "number",
+            "default": 1.0,
+            "minimum": 0.0,
+            "description": "The multiplier for the luminance of the emissive light source."
+        },
         "emissiveTexture": {
             "title": "Emissive Texture",
             "$ref": "material.textureInfo.schema.json",

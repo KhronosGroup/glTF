@@ -183,6 +183,7 @@ The following pointer templates represent mutable properties defined in the core
 | `/cameras/{}/perspective/znear`                      | `float`
 | `/materials/{}/alphaCutoff`                          | `float`
 | `/materials/{}/emissiveFactor`                       | `float3`
+| `/materials/{}/emissiveStrength`                     | `float`
 | `/materials/{}/normalTexture/scale`                  | `float`
 | `/materials/{}/occlusionTexture/strength`            | `float`
 | `/materials/{}/pbrMetallicRoughness/baseColorFactor` | `float4`
@@ -194,6 +195,7 @@ The following pointer templates represent mutable properties defined in the core
 | `/nodes/{}/rotation`                                 | `float4`
 | `/nodes/{}/scale`                                    | `float3`
 | `/nodes/{}/translation`                              | `float3`
+| `/nodes/{}/visible`                                  | `bool`
 | `/nodes/{}/weights`                                  | `float[]`
 | `/nodes/{}/weights/[]`                               | `float`
 | `/shapes/{}/box/size`                                | `float3`

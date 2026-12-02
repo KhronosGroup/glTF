@@ -81,6 +81,11 @@
             "maxItems": 3,
             "default": [ 0.0, 0.0, 0.0 ]
         },
+        "visible": {
+            "type": "boolean",
+            "description": "The node's visibility.",
+            "default": true
+        },
         "weights": {
             "type": "array",
             "description": "The weights to use for instantiating mesh primitives with morph targets. The number of array elements matches the number of morph targets of the mesh.",
