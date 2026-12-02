@@ -3716,6 +3716,31 @@ All glTF extensions required to load and/or render an asset **MUST** be listed i
 
 The set of extension names listed in the `extensionsRequired` array **MUST** be a subset of the extensions listed in the `extensionsUsed` array.
 
+[[specifying-application-data]]
+== Specifying Application Data
+
+Any glTF object **MAY** have an `extras` property to store arbitrary application-specific data. The type of that property is intentionally unspecified; however, it is **RECOMMENDED** to use JSON objects.
+
+[NOTE]
+.Example
+====
+[source,json]
+----
+{
+    "materials": [
+        {
+            "pbrMetallicRoughness": {
+                "baseColorFactor": [ 1, 0, 1, 1 ]
+            },
+            "extras": {
+                "comment": "Material used for placeholder objects"
+            }
+        }
+    ]
+}
+----
+====
+
 [[glb-file-format-specification]]
 = GLB File Format Specification
 
