@@ -496,6 +496,14 @@ This is typically achieved with dedicated serialization algorithms used by commo
   - values that are too close to zero, e.g., `1e-324`, would be parsed as exactly zero;
   - values that exceed the maximum or minimum representable numbers, e.g., `1.8e308`, would be parsed as positive or negative infinity, respectively.
 
+8. JSON objects representing glTF objects defined in this Specification **SHOULD NOT** have any properties not defined in this Specification. However, such properties do not make an asset invalid.
++
+[NOTE]
+.Rationale
+====
+A future glTF Specification version can define new properties for existing glTF objects and thus cause name collisions with non-standard properties.
+====
+
 [[uris]]
 == URIs
 
