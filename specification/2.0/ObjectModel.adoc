@@ -111,7 +111,7 @@ This document defines a set of <<json-pointer,JSON pointers>> that glTF implemen
 
 1. The Object Model is defined only for valid glTF assets. Querying or setting properties of invalid glTF assets are undefined.
 
-2. Upon loading an asset, an implementation registers specific glTF object properties for the Object Model by resolving JSON pointers identified by templates provided by this document to JSON properties of the asset being loaded. Undefined glTF properties that have default values are considered defined with their default values.
+2. Upon loading an asset, an implementation registers specific glTF object properties for the Object Model by resolving JSON pointers identified by templates provided by this document to JSON properties of the asset being loaded. A glTF property is registered for the Object Model if it is present in the asset explicitly, or if it has a default value and the property's enclosing object is either explicitly defined or transitively defined via default values.
 
 3. Each instance of empty curly brackets (`{}`) in the pointer templates is replaced with the corresponding array element index or opaque reference, and each instance of empty square brackets (`[]`) is replaced with the corresponding array element index, for each glTF asset property matching the template.
 
@@ -187,6 +187,14 @@ The following pointer templates represent mutable properties defined in the core
 | `/nodes/{}/weights/[]`                               | `float`
 |====
 
+The `/cameras/{}/perspective/zfar` pointers are defined if and only if the corresponding properties are explicitly present.
+
+[NOTE]
+.Rationale
+====
+The perspective projection's `zfar` property is optional, and it does not have a default value.
+====
+
 The `/nodes/{}/translation`, `/nodes/{}/rotation`, and `/nodes/{}/scale` pointers represent the current TRS properties of the node. If the static `matrix` property is defined on the node object in JSON, the corresponding rotation and scale pointers are undefined; the translation pointer is always defined.
 
 [NOTE]
@@ -208,6 +216,8 @@ If a mesh defines default morph target weights (via its own `weights` JSON prope
 
 If a mesh does not define default morph target weights, the `/nodes/{}/weights` and `/nodes/{}/weights/[]` default values are all zeros for nodes that instantiate that mesh.
 ====
+
+The `/materials/{}/pbrMetallicRoughness/baseColorFactor`, `/materials/{}/pbrMetallicRoughness/metallicFactor`, and `/materials/{}/pbrMetallicRoughness/roughnessFactor` pointers are defined for all material objects because the corresponding properties have default values, and the `pbrMetallicRoughness` property is an empty object by default.
 
 Additionally, the following pointer templates represent read-only runtime properties.
 
