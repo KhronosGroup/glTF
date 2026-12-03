@@ -78,7 +78,7 @@ glTF is an API-neutral runtime asset delivery format. glTF bridges the gap betwe
 [[introduction-conventions]]
 == Document Conventions
 
-The glTF Specification is intended for use by both implementers of the asset exporters or converters (e.g., digital content creation tools) and application developers seeking to import or load glTF assets, forming a basis for interoperability between these parties.
+The glTF Specification is intended for use by both implementers of asset exporters or converters (e.g., digital content creation tools) and application developers seeking to import or load glTF assets, forming a basis for interoperability between these parties.
 
 The Specification text can address either party; typically, the intended audience can be inferred from context, though some sections are defined to address only one of these parties.
 
@@ -185,7 +185,7 @@ texture::
 An object that combines an image and its sampler.
 
 topology type::
-State that controls how vertices are assembled, e.g., as lists of triangles, strips of lines, etc.
+State that controls how vertices are assembled, e.g., as lists of triangles or strips of lines.
 
 vertex attribute::
 A property associated with a vertex.
@@ -361,7 +361,7 @@ glTF has been designed to meet the following goals:
 
 * **Compact file sizes.** The plain-text glTF JSON file description is compact and rapid to parse. All large data such as geometry, textures, and animations are stored in binary files that are significantly smaller than equivalent text representations.
 
-* **Runtime-independence.** glTF is purely an asset format and does not mandate any runtime behavior. This enables its use by any application for any purpose, including display using any rendering technology, up to and including path tracing renderers.
+* **Runtime-independence.** glTF is purely an asset format and does not mandate any runtime behavior. This enables its use by any application for any purpose, including display using any rendering technology, up to and including path-tracing renderers.
 
 * **Complete 3D scene representation.** Not restricted to single objects, glTF can represent entire scenes, including nodes, transformations, transform hierarchy, meshes, materials, cameras, and animations.
 
@@ -371,7 +371,7 @@ The following are outside the scope of glTF {version}:
 
 * **glTF is not a streaming format.** The binary data in glTF is inherently streamable, and the buffer design allows for fetching data incrementally, but there are no other streaming constructs in glTF {version}.
 
-* **glTF is not an authoring format.** glTF deliberately does not retain 3D authoring information, in order to preserve runtime efficiency; however glTF files may be ingested by 3D authoring tools for remixing.
+* **glTF is not an authoring format.** glTF deliberately does not retain 3D authoring information, in order to preserve runtime efficiency; however, glTF files may be ingested by 3D authoring tools for remixing.
 
 * **glTF is not intended to be human-readable,** though by virtue of being represented in JSON, it is developer-friendly.
 
@@ -384,7 +384,7 @@ A glTF asset is represented by:
 * Binary files (`.bin`) containing geometry, animation, and other buffer-based data.
 * Image files (`.jpg`, `.png`) containing texture images.
 
-Binary and image resources **MAY** also be embedded directly in JSON using <<uris-data-urls,Data URLs>> or stored side-by-side with JSON in a <<glb-file-format-specification,GLB>> container.
+Binary and image resources **MAY** also be embedded directly in JSON using <<uris-data-urls,Data URLs>> or stored side by side with JSON in a <<glb-file-format-specification,GLB>> container.
 
 A valid glTF asset **MUST** specify its version.
 
@@ -411,15 +411,15 @@ Major version updates **MAY** be incompatible with previous versions.
 * <<json,JSON>> glTF files **SHOULD** use the `.gltf` extension and the <<gltf-json,`model/gltf+json`>> media type.
 * glTF files stored in a <<glb-file-format-specification,GLB>> container **SHOULD** use the `.glb` extension and the <<gltf-binary,`model/gltf-binary`>> media type.
 * Files representing binary buffers **SHOULD** use either:
-** `.bin` file extension with <<octet-stream,`application/octet-stream`>> media type;
-** `.bin`, `.glbin`, or `.glbuf` file extensions with <<gltf-buffer,`application/gltf-buffer`>> media type.
+** the `.bin` file extension with the <<octet-stream,`application/octet-stream`>> media type;
+** the `.bin`, `.glbin`, or `.glbuf` file extension with the <<gltf-buffer,`application/gltf-buffer`>> media type.
 
 [[json-encoding]]
 == JSON Encoding
 
 Although the glTF Specification does not define any subset of the <<json,JSON>> format, implementations **SHOULD** be aware of its peculiar properties that could affect asset interoperability.
 
-1. glTF JSON data **SHOULD** be written with UTF-8 encoding without BOM. This requirement does not apply when a glTF implementation does not control string encoding. glTF implementations **SHOULD** adhere to <<json,RFC 8259>>, Section 8.1, with regard to treating BOM presence.
+1. glTF JSON data **SHOULD** be written with UTF-8 encoding without BOM. This requirement does not apply when a glTF implementation does not control string encoding. glTF implementations **SHOULD** adhere to <<json,RFC 8259>>, Section 8.1, with regard to the presence of a BOM.
 
 2. ASCII characters stored in glTF JSON **SHOULD** be written without JSON escaping.
 +
@@ -534,10 +534,10 @@ A resource **MAY** be embedded directly in glTF JSON by being represented as a U
 [NOTE]
 .Implementation Note
 ====
-An omitted `mediatype` field defaults to `text/plain;charset=US-ASCII`, which is generally not used for external resources used in glTF.
+An omitted `mediatype` field defaults to `text/plain;charset=US-ASCII`, which is generally not used for external glTF resources.
 ====
 
-Binary resources encoded in data URLs **SHOULD** use base64 encoding. Base64 encoding increases the byte length by 33% compared to the original binary resource size, so data URLs **SHOULD NOT** be used for binary resources larger than what would be reasonable to be embedded in JSON.
+Binary resources encoded in data URLs **SHOULD** use base64 encoding. Base64 encoding increases the byte length by 33% compared to the original binary resource size, so data URLs **SHOULD NOT** be used for binary resources larger than is reasonable to embed in JSON.
 
 [NOTE]
 .Example
@@ -637,7 +637,7 @@ The `asset` object **MUST** contain a `version` property that specifies the targ
 
 Both `version` and `minVersion` properties **MUST** conform to the asset version string syntax defined as follows.
 
-The version string is a concatenation of a major version component, a single "`dot`" character (`U+002E`), and a minor version component. Each version component is either a string consisting of a single decimal "`zero`" character (`U+0030`), or a single non-zero decimal character (with code points from `U+0031` to `U+0039`) optionally followed by up to eight additional decimal characters (with code points from `U+0030` to `U+0039`).
+The version string is a concatenation of a major version component, a single "`dot`" character (`U+002E`), and a minor version component. Each version component is either a single decimal "`zero`" character (`U+0030`) or a non-zero decimal character (with code points from `U+0031` to `U+0039`) optionally followed by up to eight additional decimal characters (with code points from `U+0030` to `U+0039`).
 
 [NOTE]
 ====
@@ -781,7 +781,7 @@ Chromaticity coordinates define the interpretation of each primary color channel
 [[scenes-overview]]
 === Overview
 
-glTF {version} assets **MAY** contain zero or more _scenes_, the set of visual objects to render.
+glTF {version} assets **MAY** contain zero or more _scenes_, each a set of visual objects to render.
 
 Scenes are defined in the `scenes` array. A scene is defined by a set of root nodes, i.e., nodes that are not descendants of any node. The indices of the scene's root nodes are defined in the `nodes` array property of the scene. All elements of the `nodes` array **MUST** be unique. The same root nodes **MAY** appear in multiple scenes.
 
@@ -879,7 +879,7 @@ In the following example, the node named `Car` has four children, each of which 
 
 By default, a node's local space transform is identity.
 
-Any node **MAY** define a local space transform either by supplying a precomputed transformation matrix in the `matrix` property or by supplying any of `translation`, `rotation`, and `scale` properties (also known as _TRS properties_). _Translation_ and _scale_ are 3D vectors in the local coordinate system; _rotation_ is a quaternion value stored in XYZW order where W is the scalar. If defined, the rotation quaternion **MUST** be unit within the margin of floating-point precision.
+Any node **MAY** define a local space transform either by supplying a precomputed transformation matrix in the `matrix` property or by supplying any of the `translation`, `rotation`, and `scale` properties (also known as _TRS properties_). _Translation_ and _scale_ are 3D vectors in the local coordinate system; _rotation_ is a quaternion value stored in XYZW order where W is the scalar. If defined, the rotation quaternion **MUST** be unit within the margin of floating-point precision.
 
 When the `matrix` property is not defined, the local transform is computed from the TRS properties as follows, where
 
@@ -1030,7 +1030,7 @@ The byte length of the referenced resource **MUST** be greater than or equal to 
 
 Buffer data **MAY** alternatively be embedded in the glTF asset via data URLs. When a data URL is used for buffer storage, its `mediatype` field **MUST** be set to `application/gltf-buffer` or `application/octet-stream`.
 
-If the `uri` property is undefined, the buffer's data is provided by other means, such as a GLBv2 chunk (see below) or additional extensions. In the absence of data sources, the buffer's content is undefined and handling of such buffers is implementation-dependent.
+If the `uri` property is undefined, the buffer's data is provided by other means, such as a GLBv2 chunk (see below) or additional extensions. In the absence of data sources, the buffer's content is undefined, and handling of such buffers is implementation-dependent.
 
 [[glb-stored-buffer]]
 ==== GLB-stored Buffer
@@ -1067,7 +1067,7 @@ The byte length of the GLB's `BIN` chunk **MUST** be greater than or equal to th
 [NOTE]
 .Implementation Note
 ====
-Not requiring strict equality of the chunk's and the buffer's lengths is consistent with how buffers use external resources and slightly simplifies glTF to GLBv2 conversion: the buffer's `byteLength` property does not need to be updated after applying GLBv2 padding.
+Not requiring strict equality of the chunk's and the buffer's lengths is consistent with how buffers use external resources and slightly simplifies glTF-to-GLBv2 conversion: the buffer's `byteLength` property does not need to be updated after applying GLBv2 padding.
 ====
 
 See <<glb-file-format-specification,GLB File Format Specification>> for details on the GLBv2 file format.
@@ -1111,7 +1111,7 @@ The following snippet defines two buffer views: the first holds the vertex indic
 
 The referenced buffer **MUST** have enough bytes for the buffer view, i.e., the buffer's byte length **MUST** be greater than or equal to the sum of the buffer view's `byteOffset` and `byteLength` property values.
 
-Buffer views directly used by vertex indices accessors, vertex attribute accessors, or inverse bind matrices accessors **MUST NOT** contain more than one kind of data, e.g., if a buffer view is used by a vertex attribute accessor, that buffer view cannot be used by anything else except other vertex attribute accessors.
+Buffer views directly used by vertex indices accessors, vertex attribute accessors, or inverse bind matrices accessors **MUST NOT** contain more than one kind of data. For example, if a buffer view is used by a vertex attribute accessor, that buffer view cannot be used by anything else except other vertex attribute accessors.
 
 Buffer views used by images or any other objects introduced by extensions or future Specification versions that refer to a buffer view as a whole, i.e., without specifying byte offset and/or byte length, **MUST NOT** be used by any objects that can refer to buffer view regions, such as accessors.
 
@@ -1120,7 +1120,7 @@ When a buffer view is directly used by vertex indices accessors or vertex attrib
 [NOTE]
 .Implementation Note
 ====
-This allows client implementations to early designate each buffer view to the appropriate processing step, e.g., data from buffer views with vertex indices and vertex attributes would be copied to the appropriate GPU buffers, while buffer views with image data would be passed to format-specific image decoders.
+This allows client implementations to assign each buffer view to the appropriate processing step early. For example, data from buffer views with vertex indices and vertex attributes would be copied to the appropriate GPU buffers, while buffer views with image data would be passed to format-specific image decoders.
 ====
 
 When a buffer view is used for vertex attribute data, it **MAY** define the `byteStride` property. This property specifies the stride in bytes between the first bytes of any two consecutive vertex attribute values. If two or more vertex attributes use the same buffer view, that buffer view **MUST** define its byte stride. Buffer views with other kinds of data **MUST NOT** define the byte stride.
@@ -1141,11 +1141,11 @@ Buffers and buffer views do not contain type information. They simply define the
 
 An accessor provides a finite non-empty sequence of typed values. The number of elements provided by the accessor is defined by its `count` property.
 
-The dimensionality of accessor elements is defined by the `type` property and the data type of those elements is defined by the `componentType` and `normalized` properties.
+The dimensionality of accessor elements is defined by the `type` property, and the data type of those elements is defined by the `componentType` and `normalized` properties.
 
-If the `bufferView` accessor property is defined, the accessor elements are sourced from the referenced buffer view and the `byteOffset` property defines the byte offset of the first accessed element within it. If the `byteOffset` property is not defined, it is assumed to be zero. If the buffer view's `byteStride` property is present, it defines the stride in bytes between the first bytes of consecutive accessor elements.
+If the `bufferView` accessor property is defined, the accessor elements are sourced from the referenced buffer view, and the `byteOffset` property defines the byte offset of the first accessed element within it. If the `byteOffset` property is not defined, it is assumed to be zero. If the buffer view's `byteStride` property is present, it defines the stride in bytes between the first bytes of consecutive accessor elements.
 
-If the `bufferView` accessor property is not defined, the accessor elements are not sourced from a buffer view and the `byteOffset` property **MUST NOT** be defined.
+If the `bufferView` accessor property is not defined, the accessor elements are not sourced from a buffer view, and the `byteOffset` property **MUST NOT** be defined.
 
 An accessor element source **MAY** be defined by an extension. In the absence of element sources, accessor elements are sourced from an infinite sequence of zero bytes.
 
@@ -1299,7 +1299,7 @@ The following table provides element byte sizes for all supported combinations o
 | `"MAT4"`   | 4                       | 64
 |====
 
-Data layouts for accessors of the `"MAT2"` type and any one-byte component type as well as accessors of the `"MAT3"` type and any one- or two-byte component type include extra padding bytes (marked as `X`) as follows.
+Data layouts for accessors of the `"MAT2"` type and any one-byte component type, as well as accessors of the `"MAT3"` type and any one- or two-byte component type include extra padding bytes (marked as `X`) as follows.
 
 .Matrix 2x2, 1-byte components
 image::figures/padding-mat2-1byte.svg[pdfwidth=2in,align=left]
@@ -1350,7 +1350,7 @@ The accessor's byte offset into the buffer view and the buffer view's byte offse
 These alignment requirements allow client implementations to more efficiently process binary buffers because creating aligned data views usually does not require extra copying.
 ====
 
-Accessors used for vertex attributes **MAY** reference buffer views with a defined `byteStride` property; accessors that are not used for vertex attributes **MUST NOT** reference buffer views that define byte stride. If two or more vertex attribute accessors, including morph target accessors, use the same buffer view, that buffer view **MUST** define its byte stride.
+Accessors used for vertex attributes **MAY** reference buffer views with a defined `byteStride` property; accessors that are not used for vertex attributes **MUST NOT** reference buffer views that define a byte stride. If two or more vertex attribute accessors, including morph target accessors, use the same buffer view, that buffer view **MUST** define its byte stride.
 
 If the referenced buffer view defines its byte stride, the following restrictions apply in addition to those mentioned in the section about buffer views:
 
@@ -1367,7 +1367,7 @@ This restriction ensures that adjacent accessor elements do not overlap.
 [NOTE]
 .Rationale
 ====
-This restriction is currently redundant because the byte stride value has to be a multiple of four anyway and that implicitly covers all component type byte sizes defined in this Specification. However, if an extension or a future Specification version adds support for accessors with another component type byte size, e.g., greater than four, the byte stride of buffer views used with such accessors would have to be a multiple of that size.
+This restriction is currently redundant because the byte stride value has to be a multiple of four anyway, and that implicitly covers all component type byte sizes defined in this Specification. However, if an extension or a future Specification version adds support for accessors with another component type byte size, e.g., greater than four, the byte stride of buffer views used with such accessors would have to be a multiple of that size.
 ====
 
 If the accessor is used for vertex attributes, its elements **MUST** be aligned to 4-byte boundaries inside the buffer view, i.e., the accessor's byte offset **MUST** be a multiple of four, and either the component type byte size **MUST** be a multiple of four or the buffer view's byte stride **MUST** be defined.
@@ -1381,7 +1381,7 @@ Many GPU platforms require vertex data alignment for performance and/or compatib
 [NOTE]
 .Example
 ====
-The following snippet defines two accessors that refer to a buffer view with a byte stride greater than the byte size of the accessor elements. The first accessor provides three two-component vectors of the _unorm16_ component type and the second accessor provides three three-component vectors of the _unorm8_ type. The first accessor retrieves data from the `[0, 3]`, `[8, 11]`, and `[16, 19]` inclusive byte ranges of the buffer view, and the second accessor retrieves data from the `[4, 6]`, `[12, 14]`, and `[20, 22]` inclusive byte ranges of the buffer view. Note that bytes `7` and `15` are not accessed, and byte `23` does not even have to be included in the buffer view (as per the rules of this section).
+The following snippet defines two accessors that refer to a buffer view with a byte stride greater than the byte size of the accessor elements. The first accessor provides three two-component vectors of the _unorm16_ component type, and the second accessor provides three three-component vectors of the _unorm8_ type. The first accessor retrieves data from the `[0, 3]`, `[8, 11]`, and `[16, 19]` inclusive byte ranges of the buffer view, and the second accessor retrieves data from the `[4, 6]`, `[12, 14]`, and `[20, 22]` inclusive byte ranges of the buffer view. Note that bytes `7` and `15` are not accessed, and byte `23` does not even have to be included in the buffer view (as per the rules of this section).
 
 [source,json]
 ----
@@ -1466,7 +1466,7 @@ The following snippet shows a sparse accessor with ten replaced elements.
 
 The `indices` object contains three properties: `componentType`, `bufferView`, and `byteOffset`.
 
-The `componentType` property defines the component type of the sparse index values and it **MUST** be one of the unsigned integer data types defined above.
+The `componentType` property defines the component type of the sparse index values, and it **MUST** be one of the unsigned integer data types defined above.
 
 The `bufferView` and `byteOffset` properties define the buffer view containing the indices of the replaced elements and the byte offset of the first index value within the buffer view, respectively. If the `byteOffset` property is not defined, it is assumed to be zero. The referenced buffer view **MUST NOT** have its `byteStride` or `target` properties defined.
 
@@ -1532,7 +1532,7 @@ When the accessor has sparse data, retrieving the _i_-th accessor element is don
 
 1. Let _sparseCount_ be the number of replaced elements as defined by the `count` property of the `sparse` object.
 2. Let _sparseIndices_ be the array of sparse indices and _sparseValues_ be the array of replacement elements as defined above; both arrays have _sparseCount_ elements.
-3. If the _sparseIndices_ array contains the value of _i_, the value of the _i_-th accessor element is the _j_-th value of the _sparseValues_ array where _j_ is the index of the value of _i_ in the _sparseIndices_ array.
+3. If the _sparseIndices_ array contains the value of _i_, the value of the _i_-th accessor element is the _j_-th value of the _sparseValues_ array, where _j_ is the index of the value of _i_ in the _sparseIndices_ array.
 +
 [NOTE]
 .Implementation Note
@@ -1548,7 +1548,7 @@ The `min` and `max` properties of the accessor are arrays that contain per-compo
 
 If the accessor's component type is a non-normalized integer type, the minimum and maximum values stored as JSON decimal numbers **MUST** exactly match the minimum and maximum values that would be accessed.
 
-If the accessor's component type is a normalized integer type, the minimum and maximum values stored as JSON decimal numbers **MUST** exactly match integer minimum and maximum values that would be accessed before they are converted to normalized floats. In other words, even if the accessor's `normalized` property is true, the bounds are stored as if it were false.
+If the accessor's component type is a normalized integer type, the minimum and maximum values stored as JSON decimal numbers **MUST** exactly match the integer minimum and maximum values that would be accessed before they are converted to normalized floats. In other words, even if the accessor's `normalized` property is true, the bounds are stored as if it were false.
 
 If the accessor's component type is a floating-point type, the minimum and maximum values stored as JSON decimal numbers **SHOULD** exactly match the minimum and maximum values that would be accessed. If they do not match exactly, they **MUST** match exactly after being rounded to the accessor's specific floating-point component type.
 
@@ -1596,7 +1596,7 @@ A _mesh_ is defined as an array of _primitives_.
 
 A primitive object describes vertex attributes (data associated with each vertex), primitive topology (e.g., triangle list), vertex connectivity, and an optional material.
 
-Vertex attribute values are provided by accessors associated with vertex attribute semantics defined in the `attributes` property, primitive topology is defined in the enumerated `mode` property, and vertex connectivity is either directly derived from the order of attribute values, or it is defined by the index values provided by the accessor referenced by the `indices` property.
+Vertex attribute values are provided by accessors associated with vertex attribute semantics defined in the `attributes` property. Primitive topology is defined in the enumerated `mode` property. Vertex connectivity is either directly derived from the order of attribute values or defined by the index values provided by the accessor referenced by the `indices` property.
 
 The material used for rendering the primitive is defined by the `material` property. If the `material` property is not defined, then a <<default-material,default material>> is used.
 
@@ -1640,7 +1640,7 @@ The following example defines a mesh containing one primitive with explicit vert
 
 The `attributes` property is a JSON object that maps attribute semantic names to the indices of accessors providing the corresponding data.
 
-The `attributes` JSON object differs from most of glTF JSON objects. In particular, it is treated as a flat key-value store, and thus it **MUST NOT** have any nested objects or values that are not accessor references.
+The `attributes` JSON object differs from most glTF JSON objects. In particular, it is treated as a flat key-value store, and thus it **MUST NOT** have any nested objects or values that are not accessor references.
 
 Properties of the `attributes` object **SHOULD** belong to one of the following categories:
 
@@ -1774,7 +1774,7 @@ One line primitive is defined by each vertex and the following vertex, according
 +
 The number of the primitive's vertices **MUST** be greater than or equal to two.
 +
-Loops are the same as line strips except that a final segment is added from the final specified vertex to the first vertex.
+Line loops are the same as line strips except that a final segment is added from the final specified vertex to the first vertex.
 
 * **Line Lists**
 +
@@ -2023,9 +2023,9 @@ For assets that contain more morphed attributes than could be efficiently suppor
 
 A mesh primitive **MAY** define attributes used for _linear blend skinning_.
 
-When a mesh primitive has skinning-related vertex attributes and it is instantiated by a node that references a skin object, the mesh primitive becomes skinned and its vertices are influenced by the skinning data that includes per-vertex influence information and a list of _joints_ defined by the skin object. This section describes skinning-related vertex attribute semantics; the details of skin objects and skinned mesh primitive instantiation are provided in the corresponding sections.
+When a mesh primitive has skinning-related vertex attributes and it is instantiated by a node that references a skin object, the mesh primitive becomes skinned, and its vertices are influenced by the skinning data that includes per-vertex influence information and a list of _joints_ defined by the skin object. This section describes skinning-related vertex attribute semantics; the details of skin objects and skinned mesh primitive instantiation are provided in the corresponding sections.
 
-The `JOINTS_n` attributes provide indices of the joints that influence each vertex, and `WEIGHTS_n` attributes provide weights of those joints, i.e., how strongly each joint influences the vertex. These attribute semantics are always used together, so either both `JOINTS_n` and `WEIGHTS_n` names **MUST** be present or neither for any given `n`.
+The `JOINTS_n` attributes provide indices of the joints that influence each vertex, and the `WEIGHTS_n` attributes provide the weights of those joints, i.e., how strongly each joint influences the vertex. These attribute semantics are always used together, so for any given `n`, either both `JOINTS_n` and `WEIGHTS_n` names **MUST** be present, or neither.
 
 Each attribute pair provides up to four joint indices and their weights per vertex.
 
@@ -2113,7 +2113,7 @@ If the `inverseBindMatrices` property is defined, the elements of the referenced
 ====
 The following example defines node 3 as the first joint and node 5 as the second joint.
 
-The first accessor element provides an inverse bind matrix for node 3 and the second accessor element provides an inverse bind matrix for node 5. Note that these matrices are associated with those joints only within the scope of this skin object.
+The first accessor element provides an inverse bind matrix for node 3, and the second accessor element provides an inverse bind matrix for node 5. Note that these matrices are associated with those joints only within the scope of this skin object.
 
 [source,json]
 ----
@@ -2135,7 +2135,7 @@ Inverse bind matrices associated with the joints, i.e., accessor elements with i
 [NOTE]
 .Implementation Note
 ====
-Some authoring pipelines support a matrix defining how to pose the skin's geometry for use with the joints (also known as "`Bind Shape Matrix`"). Such a matrix is not supported in glTF, so it would have to be premultiplied to mesh data or to inverse bind matrices.
+Some authoring pipelines support a matrix defining how to pose the skin's geometry for use with the joints (also known as "`Bind Shape Matrix`"). Such a matrix is not supported in glTF, so it would have to be premultiplied into the mesh data or the inverse bind matrices.
 ====
 
 The `skeleton` property (if present) identifies the node that is the skeleton root of the skin. That node **MUST** be the root of all nodes listed in the `joints` array or their common ancestor.
@@ -2164,7 +2164,7 @@ A joint node **MAY** have other nodes attached to it, even a complete node subgr
 [NOTE]
 .Implementation Note
 ====
-It is common to have an entire geometry attached to a joint node without it being skinned (e.g., a sword attached to a hand). Note that the node transform is the local transform of the node relative to the joint, like any other node in the glTF node hierarchy as described in the <<transformations,Transformations>> section.
+It is common to attach geometry to a joint node without skinning it (e.g., a sword attached to a hand). Note that the node transform is the local transform of the node relative to the joint, like any other node in the glTF node hierarchy as described in the <<transformations,Transformations>> section.
 ====
 
 [[instantiation]]
@@ -2263,8 +2263,8 @@ A skinned mesh primitive does not use the global transform of the node that inst
 Let:
 
 - stem:[N] be the number of joints with non-zero weights for the current vertex as derived from the skinning-related vertex attributes;
-- stem:[J_i] be one joint index as provided by `JOINTS_n` vertex attribute accessor components, stem:[i \in [0,N\)];
-- stem:[W_i] be one joint weight as provided by `WEIGHTS_n` vertex attribute accessor components, stem:[i \in [0,N\)];
+- stem:[J_i] be one joint index as provided by the components of the `JOINTS_n` vertex attribute accessors, stem:[i \in [0,N\)];
+- stem:[W_i] be one joint weight as provided by the components of the `WEIGHTS_n` vertex attribute accessors, stem:[i \in [0,N\)];
 - stem:[M_j] be the global transformation matrix of the node associated with the joint index stem:[j] (as defined by the skin's `joints` property);
 - stem:[B_j] be the inverse bind matrix associated with the joint index stem:[j] (as provided by the skin's `inverseBindMatrices` property).
 
@@ -2402,7 +2402,7 @@ Although glTF images are primarily used by glTF textures, they could also be use
 
 The image reference is given by either the `bufferView` or the `uri` property; exactly one of these two properties **MUST** be defined.
 
-If the `uri` property is defined, it either provides an IRI-reference to the external image file, or embeds the image using a data URL. When a data URL is used for image storage, the `mediatype` field of the URL **MUST** be set to the media type of the embedded image data. If the IRI-reference cannot be resolved, the image's content is undefined and handling of such image objects is implementation-dependent.
+If the `uri` property is defined, it either provides an IRI-reference to the external image file or embeds the image using a data URL. When a data URL is used for image storage, the `mediatype` field of the URL **MUST** be set to the media type of the embedded image data. If the IRI-reference cannot be resolved, the image's content is undefined, and handling of such image objects is implementation-dependent.
 
 If the `bufferView` property is defined, the image data is sourced from the referenced buffer view. The buffer view **MUST NOT** have its `byteStride` or `target` properties defined.
 
@@ -2412,7 +2412,7 @@ If the `bufferView` property is defined, the image data is sourced from the refe
 The entire buffer view is used as the image data source, i.e., there is no way to specify start or end byte offsets.
 ====
 
-If the `mimeType` property is defined, it explicitly specifies the media type of the image object and the format of the image data **MUST** match the value of that property. The `mimeType` property **MUST** be defined if the image is sourced from a buffer view.
+If the `mimeType` property is defined, it explicitly specifies the media type of the image object, and the format of the image data **MUST** match the value of that property. The `mimeType` property **MUST** be defined if the image is sourced from a buffer view.
 
 [NOTE]
 .Example
@@ -2444,7 +2444,7 @@ Client implementations **MAY** need to manually determine image media types. In 
 | `image/jpeg` | 3              | `0xFF 0xD8 0xFF`
 |====
 
-Any color space information (such as ICC profiles, intents, gamma values, etc.) found in images **MUST** be ignored. The effective transfer function (encoding) is defined by a glTF object that refers to the image (in most cases, a texture that is used by a material). The effective color gamut for all images that are used as color textures is ITU-R BT.709.
+Any color space information (such as ICC profiles, rendering intents, and/or gamma values) found in images **MUST** be ignored. The effective transfer function (encoding) is defined by a glTF object that refers to the image (in most cases, a texture that is used by a material). The effective color gamut for all images that are used as color textures is ITU-R BT.709.
 
 [NOTE]
 .Web Implementation Note
@@ -2480,7 +2480,7 @@ The following PNG features **SHOULD NOT** be present and **SHOULD** be ignored b
 - color space and/or display information (`cHRM`, `gAMA`, `iCCP`, `sBIT`, `sRGB`, `cICP`, `mDCV`, and/or `cLLI` chunks);
 - non-square pixel aspect ratio (`pHYs` chunk);
 - Exchangeable Image File Profile (`eXIf` chunk or embedded in `tEXt`, `iTXt`, or `zTXt` chunks);
-- animations (`acTL`, `fcTL`, `fdAT` chunks).
+- animations (`acTL`, `fcTL`, and/or `fdAT` chunks).
 
 [NOTE]
 .Rationale
@@ -2497,7 +2497,7 @@ Chunk presence does not always mean that the corresponding feature is used; see 
 [[images-jpeg]]
 ==== JPEG Support
 
-<<jpeg,JPEG>> images **MUST** use the <<image-jpeg,`image/jpeg`>> media type. JPEG images **SHOULD** use the `.jpg` or `.jpeg` file extensions when stored as separate files.
+<<jpeg,JPEG>> images **MUST** use the <<image-jpeg,`image/jpeg`>> media type. JPEG images **SHOULD** use the `.jpg` or `.jpeg` file extension when stored as separate files.
 
 JPEG images **MUST** conform to the <<jfif,JPEG File Interchange Format>>, namely:
 
@@ -2529,7 +2529,7 @@ This restriction implies that JPEG images cannot use arithmetic coding, the loss
 [NOTE]
 .Rationale
 ====
-This restriction ensures that the image's height is equal to the number of lines set in the start-of-frame marker. DNL markers are not widely supported and images that rely on them would not be portable.
+This restriction ensures that the image's height is equal to the number of lines set in the start-of-frame marker. DNL markers are not widely supported, and images that rely on them would not be portable.
 ====
 - JPEG images **SHOULD NOT** contain embedded ICC profiles. If present, they **MUST** be ignored by client implementations.
 - JPEG images **SHOULD NOT** contain <<exif,Exchangeable image file format (Exif)>> data. If present, it **SHOULD** be ignored by client implementations.
@@ -2548,9 +2548,9 @@ Samplers are stored in the `samplers` array of the asset. Each sampler specifies
 
 The sampler properties use integer enums defined in the <<reference-sampler,Properties Reference>>.
 
-Client implementations **SHOULD** follow specified filtering modes. When filtering modes are undefined, client implementations **MAY** set their own default texture filtering settings.
+Client implementations **SHOULD** follow the specified filtering modes. When filtering modes are undefined, client implementations **MAY** set their own default texture filtering settings.
 
-Client implementations **MUST** follow specified wrapping modes.
+Client implementations **MUST** follow the specified wrapping modes.
 
 ==== Filtering
 
@@ -2589,7 +2589,7 @@ To properly support mipmap modes, client implementations **SHOULD** generate mip
 
 ==== Wrapping
 
-Per-vertex texture coordinates, which are provided via `TEXCOORD_n` attribute values, are normalized for the image size (not to confuse with the `normalized` accessor property, which refers only to data encoding). That is, the texture coordinate value of `(0.0, 0.0)` points to the beginning of the first (upper-left) image pixel, while the texture coordinate value of `(1.0, 1.0)` points to the end of the last (lower-right) image pixel.
+Per-vertex texture coordinates, which are provided via `TEXCOORD_n` attribute values, are normalized for the image size (not to be confused with the `normalized` accessor property, which refers only to data encoding). That is, the texture coordinate value of `(0.0, 0.0)` points to the beginning of the first (upper-left) image pixel, while the texture coordinate value of `(1.0, 1.0)` points to the end of the last (lower-right) image pixel.
 
 A sampler's wrapping modes define how to handle texture coordinates that are negative or greater than or equal to `1.0`, independently for each direction. Supported modes include:
 
@@ -2952,7 +2952,7 @@ Real-time rasterizers typically use depth buffers and mesh sorting to support al
 
 * `OPAQUE` - A depth value is written for every pixel, and mesh sorting is not required for correct output.
 * `MASK` - A depth value is not written for a pixel that is discarded after the alpha test. A depth value is written for all other pixels. Mesh sorting is not required for correct output.
-* `BLEND` - Support for this mode varies. There is no perfect and fast solution that works for all cases. Client implementations should try to achieve the correct blending output for as many situations as possible. Whether a depth value is written or whether to sort is up to the implementation. For example, implementations may discard pixels that have a zero or near-zero alpha value to avoid sorting issues.
+* `BLEND` - Support for this mode varies. There is no perfect and fast solution that works for all cases. Client implementations should try to achieve the correct blending output for as many situations as possible. Whether to write a depth value and whether to sort are up to the implementation. For example, implementations may discard pixels that have a zero or near-zero alpha value to avoid sorting issues.
 ====
 
 [[double-sided]]
@@ -2980,10 +2980,10 @@ This material does not emit light and will be black unless some lighting is pres
 
 This Specification does not define the size or style of non-triangular primitives (such as _points_ or _lines_), and applications **MAY** use various techniques to render these primitives as appropriate. However, the following conventions are **RECOMMENDED** for consistency:
 
-* Points and lines **SHOULD** have widths of 1 pixel in viewport space.
+* Points and lines **SHOULD** have a width of one pixel in viewport space.
 * Points or lines with `NORMAL` and `TANGENT` attributes **SHOULD** be rendered with standard lighting including normal textures.
 * Points or lines with `NORMAL` but without `TANGENT` attributes **SHOULD** be rendered with standard lighting, ignoring any normal textures on the material.
-* Points or lines with no `NORMAL` attribute **SHOULD** be rendered without lighting using instead the sum of the _base color_ value (as defined above, multiplied by `COLOR_0` when present) and the _emissive_ value.
+* Points or lines with no `NORMAL` attribute **SHOULD** be rendered without lighting, using the sum of the _base color_ value (as defined above, multiplied by `COLOR_0` when present) and the _emissive_ value instead.
 
 [[cameras]]
 == Cameras
@@ -2995,7 +2995,7 @@ Cameras are stored in the asset's `cameras` array. A camera object defines the p
 
 A camera object **MUST** define a `type` property that designates the type of projection.
 
-If the value of the `type` property is `"perspective"`, the camera uses perspective projection and the `perspective` property **MUST** be defined. If the value of the `type` property is `"orthographic"`, the camera uses orthographic projection and the `orthographic` property **MUST** be defined. A property not matching the camera type **SHOULD NOT** be defined.
+If the value of the `type` property is `"perspective"`, the camera uses perspective projection, and the `perspective` property **MUST** be defined. If the value of the `type` property is `"orthographic"`, the camera uses orthographic projection, and the `orthographic` property **MUST** be defined. A property not matching the camera type **SHOULD NOT** be defined.
 
 A node containing the `camera` property instantiates a camera with its projection matrix and defines the associated view matrix that transforms scene coordinates from the global space to the view space.
 
@@ -3062,7 +3062,7 @@ The following example defines two perspective cameras with supplied values for t
 ----
 ====
 
-The effective projection matrices depend heavily on the implementation details, in particular, the clip space conventions, such as the range (zero-to-one or minus-one-to-one) and direction of the Z axis.
+The effective projection matrices depend heavily on the implementation details, in particular, the clip-space conventions, such as the range (zero-to-one or minus-one-to-one) and direction of the Z axis.
 
 [NOTE]
 .Implementation Note
@@ -3118,7 +3118,7 @@ Animation of skinned mesh primitives is achieved by targeting transforms of the 
 [NOTE]
 .Implementation Note
 ====
-glTF {version} defines only storage of animation keyframes, so this Specification does not define any runtime behavior, such as order of playing, auto-start, loops, mapping of timelines, etc. When loading a glTF {version} asset, client implementations may select an animation entry and pause it on the first frame, play it automatically, or ignore all animations until further user requests. When a playing animation is stopped, client implementations may reset the scene to the initial state or freeze it at the current frame.
+glTF {version} defines only storage of animation keyframes, so this Specification does not define any runtime behavior, such as order of playing, auto-start, loops, or mapping of timelines. When loading a glTF {version} asset, client implementations may select an animation entry and pause it on the first frame, play it automatically, or ignore all animations until further user requests. When a playing animation is stopped, client implementations may reset the scene to the initial state or freeze it at the current frame.
 ====
 
 [NOTE]
@@ -3279,7 +3279,7 @@ An animation channel defines the animation target, i.e., the asset property bein
 
 The channel's `target` property is a JSON object; its properties specify the asset's property being animated.
 
-If the target's `node` property is defined, it specifies the index of the node containing the animated property and the target's `path` property specifies the animated property name.
+If the target's `node` property is defined, it specifies the index of the node containing the animated property, and the target's `path` property specifies the animated property name.
 
 The node's animatable properties are defined as follows:
 
@@ -3288,7 +3288,7 @@ The node's animatable properties are defined as follows:
 [NOTE]
 .Rationale
 ====
-Since matrix decomposition is generally ambiguous, animating only one property could result in non-portable implementation-dependent results.
+Since matrix decomposition is generally ambiguous, animating only one property could result in non-portable, implementation-dependent results.
 ====
 - If the node instantiates a mesh and that mesh has morph targets, its animatable properties include `"weights"`.
 
@@ -3468,7 +3468,7 @@ Each interpolation segment is a third-degree polynomial specified in Hermite for
 
 For each timestamp provided by the animation sampler input accessor, there are three associated keyframe values: the incoming tangent (the derivative for the interpolation segment before the keyframe), the animated property value, and the outgoing tangent (the derivative for the interpolation segment after the keyframe).
 
-Let
+Let:
 [none]
 * stem:[a_k], stem:[v_k], and stem:[b_k] be the incoming tangent, property value, and outgoing tangent of the stem:[k]-th keyframe, respectively.
 
@@ -3791,7 +3791,7 @@ uint32 version
 * `magic` **MUST** be equal to `0x46546C67`. It is the ASCII string `glTF` that can be used to identify data as Binary glTF.
 * `version` indicates the version of the Binary glTF container format.
 
-This Specification defines GLB version 2 ("`GLBv2`"); any other version value is outside the scope.
+This Specification defines GLB version 2 ("`GLBv2`"); any other version value is outside the scope of this Specification.
 
 The version specified in the GLB header refers only to the GLB container version. The version of the contained glTF asset is determined by the glTF JSON.
 
@@ -3971,7 +3971,7 @@ ifndef::revdate[]
 ====
 This section is auto-generated, and will be a broken link when previewing.
 View the full https://www.khronos.org/registry/glTF/specs/{version}/glTF-{version}.html#appendix-a-json-schema-reference[JSON Schema Reference].
-To suggest changes, open a Pull Request to edit the https://github.com/KhronosGroup/glTF/tree/main/specification/{version}/schema[JSON Schema Files].
+To suggest changes, open a pull request to edit the https://github.com/KhronosGroup/glTF/tree/main/specification/{version}/schema[JSON Schema Files].
 ====
 endif::[]
 
@@ -3985,7 +3985,7 @@ include::JsonSchemaReference.adoc[]
 [[appendix-b-brdf-implementation-general]]
 == General
 
-This chapter presents the bidirectional reflectance distribution function (BRDF) of the glTF {version} metallic-roughness material. The BRDF describes the reflective properties of the surface of a physically based material. For a pair of directions, the BRDF returns how much light from the incoming direction is reflected from the surface in the outgoing direction.
+This appendix presents the bidirectional reflectance distribution function (BRDF) of the glTF {version} metallic-roughness material. The BRDF describes the reflective properties of the surface of a physically based material. For a pair of directions, the BRDF returns how much light from the incoming direction is reflected from the surface in the outgoing direction.
 
 [NOTE]
 .Note
@@ -4006,7 +4006,7 @@ material = mix(dielectric_brdf, metal_brdf, metallic)
 ====
 Such a material model based on a linear interpolation of metallic and dielectric components was introduced by <<Burley2012,Burley (2012)>> and adopted by many renderers, resulting in a wide range of applications supporting it.
 
-Usually, a material is either metallic or dielectric. A texture provided for `metallic` with either `1.0` or `0.0` separates metallic from dielectric regions on the mesh. There are situations in which there is no clear separation. It may happen that due to anti-aliasing or mipmapping there may be a portion of metal and a portion of dielectric within a texel. Furthermore, a material composed of several semi-transparent layers may be represented as a blend between several single-layered materials (layering via parameter blending).
+Usually, a material is either metallic or dielectric. A texture provided for `metallic` with either `1.0` or `0.0` separates metallic from dielectric regions on the mesh. There are situations in which there is no clear separation. Because of anti-aliasing or mipmapping, a texel may contain a portion of metal and a portion of dielectric. Furthermore, a material composed of several semi-transparent layers may be represented as a blend between several single-layered materials (layering via parameter blending).
 ====
 
 The logical structure of the material is presented below, using an abstract notation that describes the material as a directed acyclic graph (DAG). The vertices correspond to the basic building blocks of the material model: BRDFs, mixing operators, input parameters, and constants. This is followed by an informative sample implementation as a set of equations and source code for the BRDFs and mixing operators.
@@ -4049,7 +4049,7 @@ See <<Pharr2016,Pharr et al. (2016), Chapter 8.2 "`Specular Reflection and Trans
 
 This makes dielectrics like glass, oil, water, or air transparent. Other dielectrics, like most plastic materials, are filled with particles that absorb or scatter most or all of the transmitted light, reducing the transparency and giving the surface its colorful appearance.
 
-As a result, dielectric materials are modeled as a Fresnel-weighted combination of a specular BRDF, simulating the reflection at the surface, and a diffuse BRDF, simulating the transmitted portion of the light that is absorbed and scattered inside the object. The reflection roughness is given by the squared `roughness` of the material. The color of the diffuse BRDF comes from the `baseColor`. The amount of reflection compared to transmission is direction-dependent and is therefore determined by the Fresnel term. Its index of refraction is set to a fixed value of `1.5`, a good compromise for most opaque dielectric materials.
+As a result, dielectric materials are modeled as a Fresnel-weighted combination of a specular BRDF, simulating the reflection at the surface, and a diffuse BRDF, simulating the transmitted portion of the light that is absorbed and scattered inside the object. The reflection roughness is given by the squared `roughness` of the material. The color of the diffuse BRDF comes from the `baseColor`. The amount of reflection compared to transmission is direction-dependent and is therefore determined by the Fresnel term. The index of refraction is set to a fixed value of `1.5`, a good compromise for most opaque dielectric materials.
 
 [source,c]
 ----
@@ -4098,7 +4098,7 @@ The distribution only describes the proportion of each normal on the microsurfac
 ====
 The difference between distribution and profile is detailed by <<Heitz2014,Heitz (2014)>>, which also provides an extensive study of common microfacet profiles. Based on this work, we suggest using the Smith microsurface profile (originally developed by <<Smith1967,Smith (1967)>>) and its corresponding masking-shadowing function. Heitz describes the Smith profile as the most accurate model for reflection from random height fields. It assumes that height and normal between neighboring points are not correlated, implying a random set of microfacets instead of a continuous surface.
 
-Microfacet models often do not consider multiple scattering. The shadowing term suppresses light that intersects the microsurface a second time. <<Heitz2016,Heitz et al. (2016)>> extended the Smith-based microfacet models to include a multiple scattering component, which significantly improves the accuracy of the model's predictions. We suggest incorporating multiple scattering whenever possible, either by using the unbiased stochastic evaluation introduced by Heitz or by using one of the approximations presented later, for example by <<KullaConty2017,Kulla and Conty (2017)>> or <<Turquin2019,Turquin (2019)>>.
+Microfacet models often do not consider multiple scattering. The shadowing term suppresses light that intersects the microsurface a second time. <<Heitz2016,Heitz et al. (2016)>> extended the Smith-based microfacet models to include a multiple scattering component, which significantly improves the accuracy of the model's predictions. We suggest incorporating multiple scattering whenever possible, either by using the unbiased stochastic evaluation introduced by Heitz or by using one of the approximations presented later, for example, by <<KullaConty2017,Kulla and Conty (2017)>> or <<Turquin2019,Turquin (2019)>>.
 ====
 
 [[complete-model]]
@@ -4199,7 +4199,7 @@ function specular_brdf(α) {
 
 [NOTE]
 ====
-A roughness of zero (α = 0) cannot be evaluated directly with this formulation. As α approaches zero, the GGX distribution latexmath:[D] collapses to a delta function and the BRDF becomes singular, leading to divisions by zero or numerically unstable results. Implementations should therefore never use α = 0 in the equations above. Instead, α should be clamped to a small positive value, or the surface should be handled as an ideal specular (mirror) reflector using a separate code path.
+A roughness of zero (α = 0) cannot be evaluated directly with this formulation. As α approaches zero, the GGX distribution latexmath:[D] collapses to a delta function, and the BRDF becomes singular, leading to divisions by zero or numerically unstable results. Implementations should therefore never use α = 0 in the equations above. Instead, α should be clamped to a small positive value, or the surface should be handled as an ideal specular (mirror) reflector using a separate code path.
 
 ====
 
@@ -4335,7 +4335,7 @@ While the coupling of diffuse and specular components in `fresnel_mix` as propos
 
 More recently, <<Jakob2014,Jakob et al. (2014)>> developed a generic framework for computing BSDFs of layered materials, including multiple scattering within layers. Among much more complicated scenarios, it also solves the special case of coupling diffuse and specular components, but it is too heavy for textured materials, even in offline rendering.
 
-<<KullaConty2017,Kulla and Conty (2017)>> found a solution tailored to the special case of coupling diffuse and specular components, which is easy to compute. It requires the directional albedo of the Fresnel-weighted specular BRDF to be precomputed and tabulated, but they found that the function is smooth, and a low-resolution 3D texture (16³ pixels) is sufficient. Their coupled diffuse-specular model is not only energy-__con__serving, but also energy-__pre__serving, meaning that if neither the specular nor the diffuse component absorbs any energy, all energy is reflected.
+<<KullaConty2017,Kulla and Conty (2017)>> found a solution tailored to the special case of coupling diffuse and specular components, which is easy to compute. It requires the directional albedo of the Fresnel-weighted specular BRDF to be precomputed and tabulated, but they found that the function is smooth, and a low-resolution 3D texture (16^3^ texels) is sufficient. Their coupled diffuse-specular model is not only energy-__con__serving, but also energy-__pre__serving, meaning that if neither the specular nor the diffuse component absorbs any energy, all energy is reflected.
 
 [[references]]
 == References
