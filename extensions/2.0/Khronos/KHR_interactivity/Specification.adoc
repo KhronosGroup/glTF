@@ -4502,28 +4502,34 @@ If multiple interactivity nodes with this operation exist in the graph, they **M
 [[external-asset-event-order]]
 ===== Event Order Across glTF 2.1 External Assets
 
-1. *One graph per instance.* Each external asset instance whose asset has a selected behavior graph runs its own copy of that graph, with its own custom variables and internal state, just as glTF 2.1 treats each instance as having its own copies of the objects its scene references.
+1. *One graph per instance.* Each external asset instance whose asset has a selected behavior graph behaves as if it ran its own copy of that graph, with its own custom variables and internal state, matching glTF 2.1, where each instance behaves as if it had its own copies of the objects its scene references.
 
-2. *Asset order.* The root asset (the asset the runtime loads) and its external asset instances form a tree. The children of an asset instance are the external asset instances created by nodes in its scene: the current scene for the root asset, and the default scene for an external asset. An asset instance without a behavior graph stays in the tree, and its children keep their places. The children of an asset instance are ordered by a depth-first traversal of its scene that visits the root nodes in the order of the scene's `nodes` array and, at each node, visits the node's children, in the order of its `children` array, before the node's own external asset. This order is defined by each asset's JSON and does not depend on the order in which a runtime attaches nodes to its scene tree.
+2. *Asset order.* The root asset (the asset the runtime loads) and its external asset instances form a tree. The child assets of an asset instance are the external asset instances created by nodes in its scene: the current scene for the root asset, and the default scene for an external asset. An asset instance without a behavior graph stays in the tree, and its child assets keep their places. The child assets of an asset instance are ordered by a depth-first traversal of its scene that visits the root nodes in the order of the scene's `nodes` array and, at each node, visits the node's child nodes, in the order of its `children` array, before the node's own external asset. This order is defined by each asset's JSON and does not depend on the order in which a runtime attaches nodes to its scene tree.
 
-3. *Start.* The start event happens once the root asset and every external asset instance whose loading is not deferred by an extension are loaded and ready for rendering and interactions. The `event/onStart` nodes of all graphs **MUST** then be activated sequentially, one graph at a time, in post-order of the tree: for each asset instance, first the subtrees of its children, in the order defined in 2, and then its own graph.
+3. *Start.* The start event happens once the root asset and every external asset instance whose loading is not deferred (see 6) are loaded and ready for rendering and interactions. The `event/onStart` nodes of their graphs **MUST** then be activated sequentially, one graph at a time, in post-order of the tree: for each asset instance, first the subtrees of its child assets, in the order defined in 2, and then its own graph.
 
-4. *Tick.* The first activation of any `event/onTick` node **MUST** happen after the `event/onStart` nodes of all graphs have been activated. On each tick, the `event/onTick` nodes of all graphs **MUST** be activated sequentially, one graph at a time, in pre-order of the tree: for each asset instance, first its own graph, and then the subtrees of its children, in the order defined in 2.
+4. *Tick.* The first activation of any `event/onTick` node **MUST** happen after all `event/onStart` activations in 3, without waiting for asset instances whose loading is deferred. On each tick, the `event/onTick` nodes of the graphs started in 3 **MUST** be activated sequentially, one graph at a time, in pre-order of the tree: for each asset instance, first its own graph, and then the subtrees of its child assets, in the order defined in 2.
 
 5. Within one graph, `event/onStart` and `event/onTick` nodes are activated in the order they appear in JSON, as already specified for those operations.
 
-6. *Deferred loading.* An extension that defers the loading of an external asset defines when the graphs of that instance and its descendants start, and where they join the tick order.
+6. *Deferred loading.* A runtime may defer the loading of an external asset instance, for example based on bounding volumes, as glTF 2.1 allows, and an extension may define such deferral explicitly. Deferring an instance also defers its descendants. This section does not specify when the graphs of deferred instances start or where they join the tick order; an extension that defers loading may define this.
 
 [NOTE]
 .Example
 ====
-Asset A instantiates B and then C; B instantiates D and then E; C instantiates F and then G. The start order is D, E, B, F, G, C, A, and every tick runs A, B, D, E, C, F, G. If the node of A that instantiates C also had a child that instantiates B, the order would be the same, because a node's children come before its own external asset. If A instantiated B a second time after C, that instance (B2) would have its own graph and its own copies of D and E, and the start order would be D, E, B, F, G, C, D2, E2, B2, A.
+Asset A instantiates B and then C; B instantiates D and then E; C instantiates F and then G. The start order is D, E, B, F, G, C, A, and every tick runs A, B, D, E, C, F, G.
+
+The order would be the same if B were instead instantiated by a child node of the node that instantiates C, because the traversal in 2 visits a node's child nodes before its own external asset.
+
+If A instantiated B, then C, and then B again, the second instance of B (B2) would behave as if it had its own graph and its own copies of D and E. The start order would be D, E, B, F, G, C, D2, E2, B2, A, and every tick would run A, B, D, E, C, F, G, B2, D2, E2.
+
+If the runtime deferred the loading of C, and so of F and G, the start order would be D, E, B, A, and ticks would run A, B, D, E without waiting for C, F, and G.
 ====
 
 [NOTE]
 .Rationale
 ====
-Children start first, so a parent's graph can rely on its children having set themselves up. Parents tick first, so a child can still adjust after its parent has moved, for example to keep facing the camera.
+Child assets start first, so a parent asset's graph can rely on its non-deferred child assets having set themselves up. Parent assets tick first, so a child asset can still adjust after its parent asset has moved, for example to keep facing the camera.
 ====
 
 ==== Event Control Operations
