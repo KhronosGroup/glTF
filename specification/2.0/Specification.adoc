@@ -417,7 +417,7 @@ Major version updates **MAY** be incompatible with previous versions.
 [[json-encoding]]
 == JSON Encoding
 
-Although the glTF Specification does not define any subset of the <<json,JSON>> format, implementations **SHOULD** be aware of its peculiar properties that could affect asset interoperability.
+Although the glTF Specification does not restrict <<json,JSON>> to a subset, implementations **SHOULD** be aware of the following details that could affect asset interoperability.
 
 1. glTF JSON data **SHOULD** be written with UTF-8 encoding without BOM. This requirement does not apply when a glTF implementation does not control string encoding. glTF implementations **SHOULD** adhere to <<json,RFC 8259>>, Section 8.1, with regard to the presence of a BOM.
 
@@ -472,7 +472,7 @@ These two examples represent the same glTF JSON data.
 
 ====
 
-4. Property names (keys) within JSON objects **SHOULD** be unique. glTF client implementations **SHOULD** override lexically preceding values for the same key.
+4. Property names (keys) within JSON objects **SHOULD** be unique. glTF client implementations **SHOULD** use the last value given for a duplicated key.
 
 5. Some glTF properties are defined as integers in the schema. Such values **MAY** be stored as decimals with a zero fractional part or by using exponent notation. Regardless of encoding, such properties **MUST NOT** contain any non-zero fractional value.
 +
@@ -612,7 +612,7 @@ Relative paths **SHOULD** undergo syntax-based normalization as defined by <<iri
 While the Specification does not explicitly disallow non-normalized paths, their use may be unsupported or lead to unwanted side effects -- such as security warnings or cache misses -- on some platforms.
 ====
 
-The following steps are **RECOMMENDED** after the aforementioned invalid character removals before normalization and percent-decoding when loading glTF assets. These adjustments would make no difference for references that strictly adhere to the `ipath-noscheme` or `path-noscheme` syntaxes but could fix strings that slightly deviate from them.
+The following steps are **RECOMMENDED** for all relative paths when loading glTF assets. Perform them after removing the invalid characters (see above) and before normalization and percent-decoding. These adjustments would make no difference for references that strictly adhere to the `ipath-noscheme` or `path-noscheme` syntaxes but could fix strings that slightly deviate from them.
 
 - Replacing all reverse solidus (`U+005C`) characters with solidus (`U+002F`) characters.
 - Percent-encoding all characters from the following list: characters with code points from `U+0000` to `U+001F` inclusive, space (`U+0020`), quotation mark (`U+0022`), less-than sign (`U+003C`), greater-than sign (`U+003E`), left square bracket (`U+005B`), right square bracket (`U+005D`), circumflex accent (`U+005E`), grave accent (`U+0060`), left curly bracket (`U+007B`), vertical bar (`U+007C`), right curly bracket (`U+007D`), and <delete> (`U+007F`).
@@ -705,7 +705,7 @@ The optional `copyright` and `generator` properties provide additional metadata.
 [[indices]]
 == Indices
 
-Entities of a glTF asset are referenced by their indices in corresponding arrays.
+Objects of a glTF asset are referenced by their indices in corresponding arrays.
 
 [NOTE]
 .Example
@@ -787,7 +787,7 @@ Scenes are defined in the `scenes` array. A scene is defined by a set of root no
 
 The root JSON object's `scene` property (note singular) identifies which of the scenes **SHOULD** be displayed at load time. When the `scene` property is undefined, client implementations **MAY** delay rendering until a particular scene is requested.
 
-A glTF asset that does not contain any scenes **SHOULD** be treated as a library of individual entities, such as materials or meshes.
+A glTF asset that does not contain any scenes **SHOULD** be treated as a library of individual objects, such as materials or meshes.
 
 [NOTE]
 .Example
@@ -899,7 +899,7 @@ When the `matrix` property is defined, it **MUST** be decomposable to TRS proper
 
 - the last row is stem:[(0, 0, 0, 1)];
 - none of the first three columns is all zeros;
-- the absolute value of the determinant of the upper-left 3x3 matrix formed by dividing each matrix element by the length of its column is close to positive one.
+- the absolute value of the determinant of the upper-left 3x3 matrix formed by dividing each matrix element by the length of its column is nearly equal to positive one, subject to floating-point precision.
 
 [NOTE]
 .Implementation Note
@@ -909,7 +909,7 @@ These conditions ensure that the matrix has the following properties:
 - the matrix does not contain shear or perspective transforms;
 - decomposing the matrix into TRS properties and composing them back would produce nearly the same matrix, subject to floating-point precision.
 
-The `matrix` property cannot represent zero scale; assets would need to use the explicit `scale` property for that.
+The `matrix` property cannot represent zero scale; assets would need to use the explicit `scale` property for that. However, the `matrix` property can represent negative scales because negative determinants are allowed.
 ====
 
 The global transformation matrix of a node is the product of the global transformation matrix of its parent node and its own local transformation matrix. When the node has no parent node, its global transformation matrix is identical to its local transformation matrix.
@@ -928,8 +928,8 @@ In the example below, a node named `Box` defines non-default rotation and transl
             "rotation": [
                 0,
                 0,
-                0,
-                1
+                1,
+                0
             ],
             "scale": [
                 1,
@@ -990,7 +990,7 @@ Keeping double precision for intermediate values usually helps prevent visual ar
 [NOTE]
 .Implementation Note
 ====
-When the scale is zero on all three axes (by node transform or by animated scale), implementations are free to optimize away rendering of the node's mesh, and all of the node's children's meshes. This provides a mechanism to animate visibility. Skinned meshes must not use this optimization unless all of the joints in the skin are scaled to zero simultaneously.
+When the scale is zero on all three axes (by node transform or by animated scale), implementations are free to optimize away rendering of the node's mesh and the meshes of all of its descendants. This provides a mechanism to animate visibility. Skinned meshes must not use this optimization unless all of the joints in the skin are scaled to zero simultaneously.
 ====
 
 [[binary-data-storage]]
@@ -1699,7 +1699,7 @@ Index values used for the same attribute semantic within a single primitive **MU
 The `JOINTS_n` and `WEIGHTS_n` vertex attribute semantics are described in the <<skinned-mesh-primitive-attributes,Skinned Mesh Primitive Attributes>> section below.
 ====
 
-Among all possible indexed attribute semantic names, client implementations **SHOULD** support at least `TEXCOORD_0` and `TEXCOORD_1`, `COLOR_0`, and `JOINTS_0` with `WEIGHTS_0`.
+Among all possible indexed attribute semantic names, client implementations **SHOULD** support at least the following: `TEXCOORD_0`, `TEXCOORD_1`, `COLOR_0`, and the pair `JOINTS_0` / `WEIGHTS_0`.
 
 Attribute data accessed with floating-point accessors **MUST NOT** contain infinite or NaN values.
 
@@ -1707,7 +1707,7 @@ Accessors for the `POSITION` semantic **MUST** have their bounds, i.e., `min` an
 
 The W components provided by accessors for the `TANGENT` semantic **MUST** have an absolute value of stem:[1.0].
 
-All components of each `COLOR_0` accessor element **MUST** be in the stem:[[0.0, 1.0\]] range.
+All components of each `COLOR_0` accessor element **MUST** be in the stem:[[0.0, 1.0\]] range. This Specification does not define a range for other `COLOR_n` attributes.
 
 All attribute accessors for a given primitive **MUST** have the same number of elements, i.e., values of their `count` properties **MUST** be equal.
 
@@ -2012,7 +2012,7 @@ If the tangent vectors were calculated for the mesh primitive (because they were
 
 If the mesh primitive does specify normals and tangents but a morph target does not provide tangent deltas, the tangent vectors remain intact for that morph target.
 
-Client implementations **SHOULD** clamp all `COLOR_0` attribute components to the stem:[[0, 1\]] range after applying morph deltas.
+Client implementations **SHOULD** clamp all `COLOR_0` attribute components to the stem:[[0, 1\]] range after applying morph deltas. This Specification does not define whether other `COLOR_n` attributes are clamped.
 
 The number of morph targets is not limited. Client implementations **SHOULD** support at least eight morphed attributes. This means that they **SHOULD** support eight morph targets when each morph target has one attribute, four morph targets when each morph target has two attributes, or two morph targets when each morph target has three or four attributes.
 
@@ -2087,7 +2087,7 @@ If any set of weights is provided by an accessor that has a floating-point compo
 [NOTE]
 .Implementation Note
 ====
-Without these requirements, vertices would be deformed significantly because the weight error would get multiplied by the joint position. For example, with _unorm8_ storage, an error of latexmath:[1/255] in the weight sum would result in an unacceptably large difference in the joint position.
+Without these requirements, vertices would be deformed significantly because the weight error scales the joint transforms. For example, with _unorm8_ storage, an error of latexmath:[1/255] in the weight sum would result in an unacceptably large difference in the joint position.
 
 When using quantized component types, the weight sum may need to be renormalized after quantization during asset authoring.
 ====
@@ -2138,7 +2138,7 @@ Inverse bind matrices associated with the joints, i.e., accessor elements with i
 Some authoring pipelines support a matrix defining how to pose the skin's geometry for use with the joints (also known as "`Bind Shape Matrix`"). Such a matrix is not supported in glTF, so it would have to be premultiplied into the mesh data or the inverse bind matrices.
 ====
 
-The `skeleton` property (if present) identifies the node that is the skeleton root of the skin. That node **MUST** be the root of all nodes listed in the `joints` array or their common ancestor.
+The `skeleton` property (if present) identifies the node that is the skeleton root of the skin. That node **MUST** be a common ancestor of all nodes listed in the `joints` array, or one of those nodes if it is an ancestor of all the others.
 
 [NOTE]
 .Implementation Note
@@ -2263,12 +2263,12 @@ A skinned mesh primitive does not use the global transform of the node that inst
 Let:
 
 - stem:[N] be the number of joints with non-zero weights for the current vertex as derived from the skinning-related vertex attributes;
-- stem:[J_i] be one joint index as provided by the components of the `JOINTS_n` vertex attribute accessors, stem:[i \in [0,N\)];
-- stem:[W_i] be one joint weight as provided by the components of the `WEIGHTS_n` vertex attribute accessors, stem:[i \in [0,N\)];
+- stem:[J_i] be one joint index as provided by the components of the `JOINTS_n` vertex attribute accessors, stem:[i \in {0, \ldots, N-1}];
+- stem:[W_i] be one joint weight as provided by the components of the `WEIGHTS_n` vertex attribute accessors, stem:[i \in {0, \ldots, N-1}];
 - stem:[M_j] be the global transformation matrix of the node associated with the joint index stem:[j] (as defined by the skin's `joints` property);
 - stem:[B_j] be the inverse bind matrix associated with the joint index stem:[j] (as provided by the skin's `inverseBindMatrices` property).
 
-Then the effective transformation matrix of the current vertex is computed as a weighted linear sum of the global transformation matrices of the joints premultiplied with the corresponding inverse bind matrices.
+Then the effective transformation matrix of the current vertex is computed as a weighted linear sum of the global transformation matrices of the joints, each multiplied on the right by the corresponding inverse bind matrix.
 
 [latexmath]
 +++++
@@ -2435,7 +2435,7 @@ This example shows an image pointing to an external PNG image file and another i
 ----
 ====
 
-Client implementations **MAY** need to manually determine image media types. In such a case, the following table **SHOULD** be used to derive the media type based on the values of the first few bytes of the resource.
+Client implementations might need to manually determine image media types. In such a case, the following table **SHOULD** be used to derive the media type based on the values of the first few bytes of the resource.
 
 [options="header",cols="15%,20%,65%"]
 |====
@@ -2479,7 +2479,7 @@ The following PNG features **SHOULD NOT** be present and **SHOULD** be ignored b
 
 - color space and/or display information (`cHRM`, `gAMA`, `iCCP`, `sBIT`, `sRGB`, `cICP`, `mDCV`, and/or `cLLI` chunks);
 - non-square pixel aspect ratio (`pHYs` chunk);
-- Exchangeable Image File Profile (`eXIf` chunk or embedded in `tEXt`, `iTXt`, or `zTXt` chunks);
+- <<exif,Exif>> data (`eXIf` chunk or embedded in `tEXt`, `iTXt`, or `zTXt` chunks);
 - animations (`acTL`, `fcTL`, and/or `fdAT` chunks).
 
 [NOTE]
@@ -2532,7 +2532,7 @@ This restriction implies that JPEG images cannot use arithmetic coding, the loss
 This restriction ensures that the image's height is equal to the number of lines set in the start-of-frame marker. DNL markers are not widely supported, and images that rely on them would not be portable.
 ====
 - JPEG images **SHOULD NOT** contain embedded ICC profiles. If present, they **MUST** be ignored by client implementations.
-- JPEG images **SHOULD NOT** contain <<exif,Exchangeable image file format (Exif)>> data. If present, it **SHOULD** be ignored by client implementations.
+- JPEG images **SHOULD NOT** contain <<exif,Exif>> data. If present, it **SHOULD** be ignored by client implementations.
 +
 [NOTE]
 .Rationale
@@ -2606,7 +2606,7 @@ A sampler's wrapping modes define how to handle texture coordinates that are neg
 [NOTE]
 .Example
 ====
-`2.2` maps to `0.2`; `-0.4` is treated as `0.4`.
+`2.2` maps to `0.2`; `-0.4` maps to `0.4`.
 ====
 
 * _Clamp to edge_. Texture coordinates with values outside the image are clamped to the closest existing image texel at the edge.
@@ -2640,7 +2640,7 @@ Client implementations **SHOULD** resize non-power-of-two textures (so that thei
 [NOTE]
 .Implementation Note
 ====
-Specifically, if the `sampler` the texture references:
+Specifically, resizing might be needed if the `sampler` that the texture references:
 
 * has a wrapping mode (either `wrapS` or `wrapT`) equal to _repeat_ or _mirrored repeat_, or
 
@@ -2702,7 +2702,7 @@ This example shows a gold-like material defined using only factors.
 ----
 ====
 
-If a mesh primitive specifies a vertex color using the `COLOR_0` attribute semantic name, its per-vertex values are interpolated across topology primitives and used as an extra multiplier for the base color value. Vertex colors that use the `COLOR_0` attribute semantic name are encoded with the linear transfer function, i.e., their values are used as is.
+If a mesh primitive specifies a vertex color using the `COLOR_0` attribute semantic name, its per-vertex values are interpolated across topology primitives and used as an extra multiplier for the base color value. Vertex colors that use the `COLOR_0` attribute semantic name are encoded with the linear transfer function, i.e., their values are used as is. This Specification does not define how other `COLOR_n` attributes are used.
 
 [NOTE]
 .Implementation Note
@@ -2911,7 +2911,7 @@ If a client implementation is resource-bound and cannot support all the textures
 | Texture   | Rendering impact when the feature is not supported
 | Normal    | Geometry will appear less detailed than authored.
 | Occlusion | Model will appear brighter in areas that are intended to be darker.
-| Emissive  | Model with lights will not be lit. For example, the headlights of a car model will be off instead of on.
+| Emissive  | Emissive areas will not glow. For example, the headlights of a car model will appear off instead of on.
 |====
 
 [[alpha-coverage]]
@@ -3007,17 +3007,17 @@ A camera is defined such that the local +X axis is to the right, the "`lens`" lo
 The node that instantiates a camera defines the view matrix if and only if its global transformation matrix conforms to all of the following conditions:
 
 - none of the first three columns is all zeros;
-- the determinant of the upper-left 3x3 matrix formed by dividing each matrix element by the length of its column is close to positive one.
+- the determinant of the upper-left 3x3 matrix formed by dividing each matrix element by the length of its column is nearly equal to positive one, subject to floating-point precision.
 
 [NOTE]
 .Implementation Note
 ====
-These conditions ensure that the rotation component can be unambiguously extracted from the matrix, assuming that all scale factors are positive.
+These conditions ensure that the rotation component can be unambiguously extracted from the matrix. Requiring a positive determinant excludes matrices that contain a reflection, that is, an odd number of negative scale factors, which cannot be expressed as a rotation.
 ====
 
 The view matrix is then derived from the rotation and translation components of the node's transformation matrix. If the node's global transform is identity, the location of the camera is at the origin.
 
-If the node's global transformation matrix does not conform to any of the conditions above, the view matrix is undefined.
+If the node's global transformation matrix does not conform to all of the conditions above, the view matrix is undefined.
 
 [[projection-matrices]]
 === Projection Matrices
@@ -3113,7 +3113,7 @@ The value of the `zfar` property **MUST** be greater than zero and greater than 
 
 glTF {version} supports animating node properties, such as transforms and morph target weights.
 
-Animation of skinned mesh primitives is achieved by targeting transforms of the nodes used as joints by the corresponding skin objects or ancestors of those nodes.
+Animation of skinned mesh primitives is achieved by targeting the transforms of the corresponding skin's joint nodes or their ancestor nodes.
 
 [NOTE]
 .Implementation Note
@@ -3388,12 +3388,12 @@ Animation sampler interpolation modes define how to compute values of animated p
 For the following sections, let
 
 [none]
-* stem:[n] be the total number of keyframes, stem:[n > 0];
-* stem:[t_k] be the timestamp of the stem:[k]-th keyframe, stem:[k \in [1,n\]];
+* stem:[K] be the total number of keyframes, stem:[K > 0];
+* stem:[t_k] be the timestamp of the stem:[k]-th keyframe, stem:[k \in {0, \ldots, K-1}];
 * stem:[v_k] be the animated property value of the stem:[k]-th keyframe;
 * stem:[t_c] be the current (requested) timestamp, stem:[t_k < t_c < t_{k+1}];
-* stem:[t_d = t_{k + 1} - t_k] be the duration of the interpolation segment;
-* stem:[t = (t_c - t_k) / t_d] be the segment-normalized interpolation factor.
+* stem:[t_d = t_{k+1} - t_k] be the duration of the interpolation segment;
+* stem:[t = (t_c - t_k) / t_d] be the segment-normalized interpolation factor, stem:[0 < t < 1].
 
 The scalar-vector multiplications are per vector component.
 
@@ -3447,7 +3447,7 @@ Although the Specification requires all rotation quaternions to be unit, their c
 [NOTE]
 .Implementation Note
 ====
-Although the theoretical stem:[\epsilon] value that aligns spherical and regular linear interpolations for double-precision arithmetic is approximately stem:[10^-16], many implementations use stem:[10^-6] for better numerical stability and compatibility with single-precision workflows.
+Although the theoretical stem:[\epsilon] value that aligns spherical and regular linear interpolations for double-precision arithmetic is approximately latexmath:[10^{-16}], many implementations use latexmath:[10^{-6}] for better numerical stability and compatibility with single-precision workflows.
 ====
 5. Let latexmath:[a = \arccos(d)].
 6. Compute the interpolated rotation value stem:[v_t] at the timestamp stem:[t_c] as follows.
@@ -3893,8 +3893,8 @@ ifndef::revdate[]
 [NOTE]
 .Note
 ====
-This section is auto-generated and will be a broken link when previewing.
-View the full https://www.khronos.org/registry/glTF/specs/{version}/glTF-{version}.html#properties-reference[Properties Reference Section].
+This section is auto-generated and will be rendered as a broken link when previewing.
+View the full https://www.khronos.org/registry/glTF/specs/{version}/glTF-{version}.html#properties-reference[Properties Reference].
 To suggest changes, open a pull request to edit the https://github.com/KhronosGroup/glTF/tree/main/specification/{version}/schema[JSON Schema Files].
 ====
 endif::[]
@@ -3969,7 +3969,7 @@ ifndef::revdate[]
 [NOTE]
 .Note
 ====
-This section is auto-generated, and will be a broken link when previewing.
+This section is auto-generated and will be rendered as a broken link when previewing.
 View the full https://www.khronos.org/registry/glTF/specs/{version}/glTF-{version}.html#appendix-a-json-schema-reference[JSON Schema Reference].
 To suggest changes, open a pull request to edit the https://github.com/KhronosGroup/glTF/tree/main/specification/{version}/schema[JSON Schema Files].
 ====
@@ -4109,9 +4109,9 @@ The BRDFs and mixing operators used in the metallic-roughness material are summa
 .BRDFs and Mixing Operators
 image::figures/pbr.svg[pdfwidth=4in,align=left]
 
-The glTF Specification is designed to allow applications to choose different lighting implementations based on their requirements. Some implementations **MAY** focus on an accurate simulation of light transport while others **MAY** choose to deliver real-time performance. Therefore, any implementation that adheres to the rules for mixing BRDFs is conformant to the glTF Specification.
+The glTF Specification is designed to allow applications to choose different lighting implementations based on their requirements. Some implementations focus on an accurate simulation of light transport while others choose to deliver real-time performance. Therefore, any implementation that adheres to the rules for mixing BRDFs is conformant to the glTF Specification.
 
-In a physically accurate light simulation, the BRDFs **MUST** follow some basic principles: the BRDF **MUST** be positive, reciprocal, and energy-conserving. This ensures that the visual output of the simulation is independent of the underlying rendering algorithm, if it is unbiased.
+In a physically accurate light simulation, the BRDFs **MUST** follow some basic principles: the BRDF **MUST** be non-negative, reciprocal, and energy-conserving. This ensures that the visual output of the simulation is independent of the underlying rendering algorithm, if it is unbiased.
 
 The unbiased light simulation with physically realistic BRDFs will be the ground truth for approximations in real-time renderers that are often biased but still give visually pleasing results.
 
@@ -4165,7 +4165,18 @@ and the height-correlated form of the Smith joint masking-shadowing function
 G = \frac{2 \, \left| N \cdot L \right| \, \left| N \cdot V \right| \, \chi^{+}(H \cdot L) \, \chi^{+}(H \cdot V)}{\left| N \cdot V \right| \, \sqrt{\alpha^2 + (1 - \alpha^2) (N \cdot L)^2} + \left| N \cdot L \right| \, \sqrt{\alpha^2 + (1 - \alpha^2) (N \cdot V)^2}}
 ++++
 
-where χ^+^(*x*) denotes the Heaviside function: 1 if *x* > 0 and 0 if *x* <= 0. See <<Heitz2014,Heitz (2014)>> for a derivation of the formulas.
+where latexmath:[\chi^{+}(x)] denotes the Heaviside function:
+
+[latexmath]
+++++
+\chi^{+}(x) =
+\begin{cases}
+1 & \text{if } x \gt 0 \\
+0 & \text{if } x \le 0 \\
+\end{cases}
+++++
+
+See <<Heitz2014,Heitz (2014)>> for a derivation of the formulas.
 
 Introducing the visibility function latexmath:[\nu]
 
@@ -4273,7 +4284,7 @@ function fresnel_mix(ior, base, layer) {
 [[metal-brdf-and-dielectric-brdf]]
 === Metal BRDF and Dielectric BRDF
 
-Now that we have an implementation for all the functions used in the glTF metallic-roughness material model, we are able to connect the functions according to the graph shown in Section <<complete-model,"`Complete Model`">>. By substituting the mixing functions (`fresnel_mix`, `conductor_fresnel`) for the implementation, we arrive at the following BRDFs for the metal and the dielectric components:
+Now that we have an implementation for all the functions used in the glTF metallic-roughness material model, we are able to connect the functions according to the graph shown in Section <<complete-model,"`Complete Model`">>. By replacing the mixing functions (`fresnel_mix` and `conductor_fresnel`) with their implementations, we arrive at the following BRDFs for the metal and the dielectric components:
 
 [source,c]
 ----
@@ -4281,7 +4292,7 @@ metal_brdf = specular_brdf(roughness^2) * (baseColor.rgb + (1 - baseColor.rgb) *
 dielectric_brdf = mix(diffuse_brdf(baseColor.rgb), specular_brdf(roughness^2), 0.04 + (1 - 0.04) * (1 - abs(VdotH))^5)
 ----
 
-Note that the dielectric index of refraction `ior = 1.5` is now `f0 = 0.04`.
+Note that the dielectric index of refraction `ior = 1.5` corresponds to `f0 = 0.04`.
 
 Metal and dielectric are mixed according to the metalness:
 
@@ -4322,16 +4333,16 @@ The model for specular reflection can be improved in several ways. <<Heitz2014,H
 
 Although Schlick's Fresnel is a good approximation for a wide range of metallic and dielectric materials, there are a couple of reasons to use a more sophisticated solution for the Fresnel term.
 
-Metals often exhibit a "`dip`" in reflectance near grazing angles, which is not present in the Schlick Fresnel. <<LazanyiSzirmayKalos2005,Lazányi and Szirmay-Kalos (2005)>> extend the Schlick Fresnel with an error term to account for it. <<Hoffman2019,Hoffman (2019)>> improves the parameterization of this term by introducing an artist-friendly `f82` color, the color at an angle of about 82°. An additional color parameter for metals was also introduced by <<Gulbrandsen2014,Gulbrandsen (2014)>>. Gulbrandsen calls it "`edge tint`" and uses it in the full Fresnel equations instead of Schlick's approximation. Even though the full Fresnel equations should give a more accurate result, Hoffman shows that it is worse than Schlick's approximation in the context of RGB renderers. As we target RGB renderers and do not provide an additional color parameter for metals in glTF, we suggest using the original Schlick Fresnel for metals.
+Metals often exhibit a "`dip`" in reflectance near grazing angles, which is not present in the Schlick Fresnel. <<LazanyiSzirmayKalos2005,Lazányi and Szirmay-Kalos (2005)>> extend the Schlick Fresnel with an error term to account for it. <<Hoffman2019,Hoffman (2019)>> improves the parameterization of this term by introducing an artist-friendly `f82` color, the color at an angle of about 82°. An additional color parameter for metals was also introduced by <<Gulbrandsen2014,Gulbrandsen (2014)>>. Gulbrandsen calls it "`edge tint`" and uses it in the full Fresnel equations instead of Schlick's approximation. Even though the full Fresnel equations should give a more accurate result, Hoffman shows that this approach is worse than Schlick's approximation in the context of RGB renderers. As we target RGB renderers and do not provide an additional color parameter for metals in glTF, we suggest using the original Schlick Fresnel for metals.
 
-The index of refraction of most dielectrics is 1.5. For that reason, the dielectric Fresnel term uses a fixed `f0 = 0.04`. The Schlick Fresnel approximates the full Fresnel equations well for an index of refraction in the range [1.2, 2.2]. The main reasons for a material to fall outside this range are transparency and nested objects. If a transparent object overlaps another transparent object and both have the same (or similar) index of refraction, the resulting ratio at the boundary is 1 (or close to 1). According to the full Fresnel equations, there is no (or almost no) reflection in this case. The reflection intensity computed from the Schlick Fresnel approximation will be too high. Implementations that care about accuracy in the case of nested dielectrics are encouraged to use the full Fresnel equations for dielectrics. For metals, Schlick's approximation is still a good choice.
+The index of refraction of most dielectrics is approximately 1.5. For that reason, the dielectric Fresnel term uses a fixed `f0 = 0.04`. The Schlick Fresnel approximates the full Fresnel equations well for an index of refraction in the range [1.2, 2.2]. The main reasons for a material to fall outside this range are transparency and nested objects. If a transparent object overlaps another transparent object and both have the same (or similar) index of refraction, the resulting ratio at the boundary is 1 (or close to 1). According to the full Fresnel equations, there is no (or almost no) reflection in this case. The reflection intensity computed from the Schlick Fresnel approximation will be too high. Implementations that care about accuracy in the case of nested dielectrics are encouraged to use the full Fresnel equations for dielectrics. For metals, Schlick's approximation is still a good choice.
 
 [[coupling-diffuse-and-specular-reflection]]
 ==== Coupling Diffuse and Specular Reflection
 
-While the coupling of diffuse and specular components in `fresnel_mix` as proposed in this section is simple and cheap to compute, it is not very accurate and breaks a fundamental property that a physically based BRDF must fulfill — energy conservation. Energy conservation means that a BRDF must not reflect more light than it receives. Several fixes have been proposed, each with its own trade-offs regarding performance and quality.
+While the coupling of diffuse and specular components in `fresnel_mix` as proposed in this section is simple and cheap to compute, it is not very accurate and breaks a fundamental property that a physically based BRDF must fulfill -- energy conservation. Energy conservation means that a BRDF must not reflect more light than it receives. Several fixes have been proposed, each with its own trade-offs regarding performance and quality.
 
-<<Burley2012,Burley (2012)>> notes that a common solution found in many models calculates the diffuse Fresnel factor by evaluating the Fresnel term twice with the view and light directions instead of the half vector: `(1-F(NdotL)) * (1-F(NdotV))`. While this is energy-conserving, it is noted that this weighting results in significant darkening at grazing angles, an effect not observed in their measurements. Some changes are proposed to the diffuse BRDF to make it better predict the measurements, but even the fixed version is still not energy-conserving mathematically.
+<<Burley2012,Burley (2012)>> notes that a common approach calculates the diffuse Fresnel factor by evaluating the Fresnel term twice with the view and light directions instead of the half vector: `(1-F(NdotL)) * (1-F(NdotV))`. While this is energy-conserving, Burley points out that this weighting results in significant darkening at grazing angles, an effect not observed in the MERL 100 BRDF dataset. Burley proposes some changes to the diffuse BRDF to make it better predict the measurements, but even the fixed version is still not energy-conserving mathematically.
 
 More recently, <<Jakob2014,Jakob et al. (2014)>> developed a generic framework for computing BSDFs of layered materials, including multiple scattering within layers. Among much more complicated scenarios, it also solves the special case of coupling diffuse and specular components, but it is too heavy for textured materials, even in offline rendering.
 
