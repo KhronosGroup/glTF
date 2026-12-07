@@ -1,0 +1,57 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "KHR_camera_trajectory_label glTF Animation Extension",
+    "type": "object",
+    "description": "Label information of a camera trajectory stored in an animation.",
+    "allOf": [
+        {
+            "$ref": "glTFProperty.schema.json"
+        }
+    ],
+    "properties": {
+        "type": {
+            "type": "string",
+            "description": "The type of the camera trajectory.",
+            "anyOf": [
+                {
+                    "const": "captured"
+                },
+                {
+                    "const": "processed"
+                },
+                {
+                    "type": "string"
+                }
+            ]
+        },
+        "devices": {
+            "type": "array",
+            "description": "One or more recommended display devices for the camera trajectory.",
+            "items": {
+                "type": "string",
+                "anyOf": [
+                    {
+                        "const": "phone"
+                    },
+                    {
+                        "const": "hmd"
+                    },
+                    {
+                        "const": "tablet"
+                    },
+                    {
+                        "const": "tv"
+                    },
+                    {
+                        "const": "pc"
+                    },
+                    {
+                        "type": "string"
+                    }
+                ]
+            }
+        },
+        "extensions": {},
+        "extras": {}
+    }
+}
