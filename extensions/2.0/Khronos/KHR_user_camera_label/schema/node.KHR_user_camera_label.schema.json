@@ -1,0 +1,46 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "KHR_user_camera_label glTF Node Extension",
+    "type": "object",
+    "description": "Label information of a viewing camera node.",
+    "allOf": [
+        {
+            "$ref": "glTFProperty.schema.json"
+        }
+    ],
+    "properties": {
+        "default": {
+            "type": "boolean",
+            "description": "Specifies whether the camera node is a viewing camera whose camera parameters can be used to set the initial viewpoint for viewing or interaction."
+        },
+        "devices": {
+            "type": "array",
+            "description": "One or more recommended display devices for the camera node.",
+            "items": {
+                "type": "string",
+                "anyOf": [
+                    {
+                        "const": "phone"
+                    },
+                    {
+                        "const": "hmd"
+                    },
+                    {
+                        "const": "tablet"
+                    },
+                    {
+                        "const": "tv"
+                    },
+                    {
+                        "const": "pc"
+                    },
+                    {
+                        "type": "string"
+                    }
+                ]
+            }
+        },
+        "extensions": {},
+        "extras": {}
+    }
+}
