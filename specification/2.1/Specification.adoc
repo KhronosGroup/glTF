@@ -4220,6 +4220,54 @@ Any glTF object **MAY** have an `extras` property to store arbitrary application
 ----
 ====
 
+[[extension-promotions]]
+== Extension Promotions
+
+=== Overview
+
+The following extensions, which were previously ratified, are explicitly within the scope of the glTF {version} Specification:
+
+- `EXT_texture_webp`
+- `KHR_materials_emissive_strength`
+- `KHR_mesh_quantization`
+- `KHR_node_visibility`
+
+The corresponding features are directly supported in glTF assets that specify the appropriate minimum version as described in the previous sections. If the specified minimum version is insufficient for a particular feature, that feature would require explicit extension usage. If the minimum version is unspecified, all promoted features require explicit extension usage.
+
+Additionally, all glTF {version} implementations **MUST** support these extensions in their original form, i.e., using the standard glTF extension syntax.
+
+Assets that specify a minimum version **SHOULD NOT** use extensions for features promoted in that minimum version. As a general rule, properties of an extension object representing promoted functionality override the corresponding, e.g., similarly-named, properties of glTF objects containing the extension object.
+
+The following sections provide extension-specific details.
+
+=== `EXT_texture_webp`
+
+The texture's `source` property allows referencing WebP images (in addition to JPEG and PNG images) if and only if the asset's minimum version is at least `"2.1"`.
+
+If an asset uses an `EXT_texture_webp` extension object on a texture that also references a WebP image using the texture's `source` property, the choice which image to use as the texture's source is implementation-dependent.
+
+=== `KHR_materials_emissive_strength`
+
+The material's `emissiveStrength` property is recognized if and only if the asset's minimum version is at least `"2.1"`.
+
+If a material has a `KHR_materials_emissive_strength` extension object, then the materials's `emissiveStrength` property is ignored, and the material's emissive strength value is controlled only by the extension object's `emissiveStrength` property.
+
+=== `KHR_mesh_quantization`
+
+The corresponding accessor effective component types are supported for vertex attributes if and only if the asset's minimum version is at least `"2.1"`, or if the `KHR_mesh_quantization` extension is required.
+
+=== `KHR_node_visibility`
+
+The node's `visible` property is recognized if and only if the asset's minimum version is at least `"2.1"`.
+
+If a node has a `KHR_node_visibility` extension object, then the node's `visible` property is ignored, and the node's visibility is controlled only by the extension object's `visible` property.
+
+[NOTE]
+.Implementation Note
+====
+If a node has a `KHR_node_visibility` extension object and the node's visibility is animated using an animation channel with the `"visible"` target path value, then the animation channel would have no effect.
+====
+
 [[glb-file-format-specification]]
 = GLB File Format Specification
 
