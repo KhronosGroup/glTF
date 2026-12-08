@@ -1,0 +1,214 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "KHR_viewing_constraints glTF Node Extension",
+    "type": "object",
+    "description": "Viewing constraint information for users viewing a 3D scene.",
+    "allOf": [
+        {
+            "$ref": "glTFProperty.schema.json"
+        }
+    ],
+    "properties": {
+        "modes": {
+            "type": "array",
+            "description": "Array of viewing format constraint objects.",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "description": "The viewing format of the constraints.",
+                        "anyOf": [
+                            {
+                                "const": "egocentricSixDof"
+                            },
+                            {
+                                "const": "allocentricSixDof"
+                            },
+                            {
+                                "const": "egocentricThreeDof"
+                            },
+                            {
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "egocentricSixDof": {
+                        "type": "object",
+                        "description": "Constraints of the egocentric 6DoF viewing format.",
+                        "properties": {
+                            "cameraBoundingBox": {
+                                "type": "object",
+                                "description": "Bounding box that restricts the range within which the camera can move.",
+                                "properties": {
+                                    "center": {
+                                        "type": "array",
+                                        "description": "Coordinates (x, y, z) of the center of the bounding box.",
+                                        "items": {
+                                            "type": "number"
+                                        },
+                                        "minItems": 3,
+                                        "maxItems": 3
+                                    },
+                                    "size": {
+                                        "type": "array",
+                                        "description": "Edge lengths of the bounding box along the x, y, and z axes.",
+                                        "items": {
+                                            "type": "number"
+                                        },
+                                        "minItems": 3,
+                                        "maxItems": 3
+                                    },
+                                    "extensions": {},
+                                    "extras": {}
+                                }
+                            }
+                        },
+                        "extensions": {},
+                        "extras": {}
+                    },
+                    "allocentricSixDof": {
+                        "type": "object",
+                        "description": "Constraints of the allocentric 6DoF viewing format.",
+                        "properties": {
+                            "azimuthRange": {
+                                "type": "array",
+                                "description": "Constraints on the horizontal azimuthal angle range, in radians.",
+                                "items": {
+                                    "type": "number"
+                                },
+                                "minItems": 2,
+                                "maxItems": 2,
+                                "default": [
+                                    -3.141592653589793,
+                                    3.141592653589793
+                                ]
+                            },
+                            "polarRange": {
+                                "type": "array",
+                                "description": "Constraints on the vertical polar angle range, in radians.",
+                                "items": {
+                                    "type": "number"
+                                },
+                                "minItems": 2,
+                                "maxItems": 2,
+                                "default": [
+                                    0.0,
+                                    3.141592653589793
+                                ]
+                            },
+                            "distanceRange": {
+                                "type": "array",
+                                "description": "Constraints on the distance range between the camera and the interaction target center.",
+                                "items": {
+                                    "type": "number"
+                                },
+                                "minItems": 2,
+                                "maxItems": 2
+                            },
+                            "target": {
+                                "type": "array",
+                                "description": "Coordinates (x, y, z) of the interaction target center.",
+                                "items": {
+                                    "type": "number"
+                                },
+                                "minItems": 3,
+                                "maxItems": 3,
+                                "default": [
+                                    0.0,
+                                    0.0,
+                                    0.0
+                                ]
+                            },
+                            "targetBoundingBox": {
+                                "type": "object",
+                                "description": "Bounding box that restricts the range within which the interaction target center can move.",
+                                "properties": {
+                                    "center": {
+                                        "type": "array",
+                                        "description": "Coordinates (x, y, z) of the center of the bounding box.",
+                                        "items": {
+                                            "type": "number"
+                                        },
+                                        "minItems": 3,
+                                        "maxItems": 3
+                                    },
+                                    "size": {
+                                        "type": "array",
+                                        "description": "Edge lengths of the bounding box along the x, y, and z axes.",
+                                        "items": {
+                                            "type": "number"
+                                        },
+                                        "minItems": 3,
+                                        "maxItems": 3
+                                    },
+                                    "extensions": {},
+                                    "extras": {}
+                                }
+                            }
+                        },
+                        "extensions": {},
+                        "extras": {}
+                    },
+                    "egocentricThreeDof": {
+                        "type": "object",
+                        "description": "Constraints of the 3DoF viewing format.",
+                        "properties": {
+                            "pitchRange": {
+                                "type": "array",
+                                "description": "Constraints on the pitch angle range (up and down rotation), in radians.",
+                                "items": {
+                                    "type": "number"
+                                },
+                                "minItems": 2,
+                                "maxItems": 2,
+                                "default": [
+                                    -3.141592653589793,
+                                    3.141592653589793
+                                ]
+                            },
+                            "yawRange": {
+                                "type": "array",
+                                "description": "Constraints on the yaw angle range (left and right rotation), in radians.",
+                                "items": {
+                                    "type": "number"
+                                },
+                                "minItems": 2,
+                                "maxItems": 2,
+                                "default": [
+                                    -3.141592653589793,
+                                    3.141592653589793
+                                ]
+                            },
+                            "rollRange": {
+                                "type": "array",
+                                "description": "Constraints on the roll angle range (rotation around the line-of-sight direction), in radians.",
+                                "items": {
+                                    "type": "number"
+                                },
+                                "minItems": 2,
+                                "maxItems": 2,
+                                "default": [
+                                    -3.141592653589793,
+                                    3.141592653589793
+                                ]
+                            }
+                        },
+                        "extensions": {},
+                        "extras": {}
+                    },
+                    "extensions": {},
+                    "extras": {}
+                },
+                "required": [
+                    "type"
+                ]
+            }
+        },
+        "extensions": {},
+        "extras": {}
+    },
+    "required": [
+        "modes"
+    ]
+}
