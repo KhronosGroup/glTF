@@ -1369,7 +1369,7 @@ The following table lists effective component types with their corresponding acc
 [NOTE]
 .Note
 ====
-The glTF Specification defines all of the above component types. However, only a subset of these types are used in the Specification. Individual properties that reference accessors will define which component types are valid for that property, such as the table for <<meshes-attributes,Mesh Primitive Vertex Attributes>>.
+The glTF Specification defines all of the above component types. However, only a subset of these types are used in the Specification. Individual properties that reference accessors will define which effective component types are valid for that property, such as the table for <<meshes-attributes,Mesh Primitive Vertex Attributes>>.
 ====
 
 All multi-byte component types use little-endian byte order.
@@ -1713,9 +1713,9 @@ The `min` and `max` properties of the accessor are arrays that contain per-compo
 
 If the accessor's component type is a non-normalized integer type, the minimum and maximum values stored as JSON decimal numbers **MUST** exactly match the minimum and maximum values that would be accessed.
 
-If the accessor's component type is a normalized integer type, the minimum and maximum values stored as JSON decimal numbers **MUST** exactly match the integer minimum and maximum values that would be accessed before they are converted to normalized floats. In other words, even if the accessor's `normalized` property is true, the bounds are stored as if it were false.
+If the accessor's component type is a 64-bit integer (_sint64_ or _uint64_), the accessed minimum and maximum values might be outside of the "`safe`" JSON integer range (latexmath:[\[-2^{53}+1, 2^{53}-1\]]). Implementations that cannot guarantee accurate serialization of large JSON integers **SHOULD NOT** define the `min` or `max` properties when the property values are outside of that range. Similarly, implementations that cannot guarantee accurate deserialization of large JSON integers **SHOULD NOT** rely on the parsed `min` or `max` property values outside of that range.
 
-If the accessor's component type is a 64-bit integer (_sint64_ or _uint64_), the `min` and `max` values may not be exactly representable in JSON-implied double precision. Implementations **SHOULD NOT** write incorrect `min` or `max` properties, including integers changed by converting to double precision.
+If the accessor's component type is a normalized integer type, the minimum and maximum values stored as JSON decimal numbers **MUST** exactly match the integer minimum and maximum values that would be accessed before they are converted to normalized floats. In other words, even if the accessor's `normalized` property is true, the bounds are stored as if it were false.
 
 If the accessor's component type is a floating-point type, the minimum and maximum values stored as JSON decimal numbers **SHOULD** exactly match the minimum and maximum values that would be accessed. If they do not match exactly, they **MUST** match exactly after being rounded to the accessor's specific floating-point component type.
 
@@ -1733,8 +1733,6 @@ It is therefore recommended to apply rounding to the `min` and `max` property va
 .Implementation Note
 ====
 The rules above imply that values of the `min` and `max` properties are always in the range of the accessor's component type, and therefore implementations can internally use the same data type for the bounds as for the accessor elements.
-
-However, for the _sint64_ and _uint64_ component types, when the values are outside the range of `[-(2^53^)+1, (2^53^)-1]`, the `min` and `max` values may not be exactly representable in JSON-implied double precision. In such implementations, the parsed `min` and `max` may only be approximations of the actual value written in JSON. Implementations intending to correctly parse and use such accessors would need to take their handling of `min` and `max` precision into account.
 ====
 
 If the accessor is sparse, its `min` and `max` properties correspond to the minimum and maximum component values after applying the sparse replacements.
