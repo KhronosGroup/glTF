@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KHR_brep_curve_nurbs BrepArray Extension",
+  "type": "object",
+  "$ref": "glTFProperty.schema.json",
+  "properties": {
+    "edgeCurveNurbsVertexCount": {
+      "$ref": "glTFid.schema.json"
+    },
+    "edgeCurveNurbsControlVertices": {
+      "$ref": "glTFid.schema.json"
+    },
+    "edgeCurveNurbsOrder": {
+      "$ref": "glTFid.schema.json"
+    },
+    "edgeCurveNurbsKnots": {
+      "$ref": "glTFid.schema.json"
+    },
+    "edgeCurveNurbsWeights": {
+      "$ref": "glTFid.schema.json"
+    },
+    "wireEdgeCurveNurbsVertexCount": {
+      "$ref": "glTFid.schema.json"
+    },
+    "wireEdgeCurveNurbsControlVertices": {
+      "$ref": "glTFid.schema.json"
+    },
+    "wireEdgeCurveNurbsOrder": {
+      "$ref": "glTFid.schema.json"
+    },
+    "wireEdgeCurveNurbsKnots": {
+      "$ref": "glTFid.schema.json"
+    },
+    "wireEdgeCurveNurbsWeights": {
+      "$ref": "glTFid.schema.json"
+    },
+    "uvCurveNurbsControlVertices": {
+      "$ref": "glTFid.schema.json"
+    },
+    "uvCurveNurbsVertexCount": {
+      "$ref": "glTFid.schema.json"
+    },
+    "uvCurveNurbsOrder": {
+      "$ref": "glTFid.schema.json"
+    },
+    "uvCurveNurbsKnots": {
+      "$ref": "glTFid.schema.json"
+    },
+    "uvCurveNurbsWeights": {
+      "$ref": "glTFid.schema.json"
+    }
+  }
+}

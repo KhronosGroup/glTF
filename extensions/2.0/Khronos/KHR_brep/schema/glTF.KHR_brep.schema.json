@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KHR_brep glTF Document Extension",
+  "type": "object",
+  "$ref": "glTFProperty.schema.json",
+  "properties": {
+    "brepArrays": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "$ref": "brepArray.schema.json"
+      },
+      "minItems": 1
+    }
+  },
+  "required": ["brepArrays"]
+}
