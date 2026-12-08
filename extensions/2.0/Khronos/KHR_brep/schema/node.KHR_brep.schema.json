@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KHR_brep glTF Node Extension",
+  "type": "object",
+  "$ref": "glTFProperty.schema.json",
+  "properties": {
+    "brepArray": {
+      "$ref": "glTFid.schema.json",
+      "description": "The id of the BrepArray referenced by this node."
+    }
+  },
+  "required": ["brepArray"]
+}
