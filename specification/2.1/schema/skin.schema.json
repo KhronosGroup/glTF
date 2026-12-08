@@ -24,7 +24,7 @@
         "skeleton": {
             "title": "Skeleton Node",
             "$ref": "glTFid.schema.json",
-            "description": "The index of the node to use as the skeleton root. The node **SHOULD** also be an ancestor of every node that references the skin."
+            "description": "The index of the node to use as the skeleton root."
         }
     },
     "required": [ "joints" ]
