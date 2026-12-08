@@ -4352,7 +4352,7 @@ uint8[] padding
 
 The `chunkLength` **MUST** have the most significant bit set to 0, which limits chunk sizes to 8 EiB (exbibytes). Otherwise, the value does not have any restrictions on its length, such that the end of the chunk does not need to be aligned to any multiple of bytes.
 
-The start of each chunk **MUST** be aligned to an 8-byte boundary in GLBv3. Each subsequent chunk starts at the next aligned boundary after the end of the previous chunk. When a chunk's end is not a multiple of 8 and another chunk follows it, 1 to 7 padding bytes **MUST** be added to ensure that the next chunk starts at an 8-byte boundary. These padding bytes are not included in `chunkLength`. These padding bytes are not read and **SHOULD** be zero (`0x00`). The start of the next chunk can be determined by the offset after the current chunk's end, rounded up to the next 8-byte boundary.
+The start of each chunk **MUST** be aligned to an 8-byte boundary in GLBv3. Each subsequent chunk starts at the next aligned boundary after the end of the previous chunk. When a chunk's end is not a multiple of 8 and another chunk follows it, 1 to 7 padding bytes **MUST** be added to ensure that the next chunk starts at an 8-byte boundary. These padding bytes are not included in `chunkLength`. These padding bytes are not read and **SHOULD** be zero (`0x00`). The start of the next chunk can be determined by the offset after the current chunk's end, rounded up to the next 8-byte boundary. Additionally, padding bytes **MAY** be added after the last GLBv3 chunk, not exceeding the next 8-byte boundary.
 
 [[chunks-types]]
 ==== Chunk Types
