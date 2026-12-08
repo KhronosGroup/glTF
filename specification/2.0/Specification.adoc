@@ -1655,8 +1655,6 @@ The following table provides attribute semantic names with their compatible acce
 
 Future Specification versions or extensions **MAY** define new attribute semantics as well as additional compatible types and/or effective component types for existing attribute semantics.
 
-Accessors of the _uint32_ effective component type **SHOULD NOT** be used for any vertex attribute semantic, including application-specific semantics, unless explicitly enabled by future Specification versions or extensions.
-
 [options="header",cols="20%,20%,30%,30%"]
 |====
 | Semantic Name | Accessor Type(s)| Effective Component Type(s) | Description
@@ -1931,8 +1929,6 @@ A significant number of authoring and client implementations associate names wit
 The following table provides attribute semantic names that support morph targets with their compatible accessor types and effective accessor component types for the attribute semantics defined in this Specification. Any combination of types and/or effective component types not present in this table **MUST NOT** be used for attribute semantics defined in this Specification.
 
 Future Specification versions or extensions **MAY** define new attribute semantics that support morph targets.
-
-Accessors of the _uint32_ effective component type **SHOULD NOT** be used for morph target differences, unless explicitly enabled by future Specification versions or extensions.
 
 [options="header",cols="20%,20%,30%,30%"]
 |====
