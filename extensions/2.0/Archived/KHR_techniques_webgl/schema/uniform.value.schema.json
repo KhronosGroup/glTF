@@ -22,7 +22,7 @@
             "minItems": 1
         },
         { 
-            "$ref" : "textureInfo.schema.json" 
+            "$ref" : "material.textureInfo.schema.json" 
         }
     ]
 }

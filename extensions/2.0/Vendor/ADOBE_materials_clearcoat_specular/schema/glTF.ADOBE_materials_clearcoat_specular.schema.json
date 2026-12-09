@@ -22,7 +22,7 @@
             "gltf_detailedDescription": "The clearcoat layer's specular intensity."
         },
         "clearcoatSpecularTexture": {
-            "allOf": [ { "$ref": "textureInfo.schema.json" } ],
+            "allOf": [ { "$ref": "material.textureInfo.schema.json" } ],
             "description": "The clearcoat layer specular intensity texture.",
             "gltf_detailedDescription": "The clearcoat layer's specular intensity texture. These values are sampled from the B channel."
         },
