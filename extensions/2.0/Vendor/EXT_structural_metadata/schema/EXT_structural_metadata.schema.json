@@ -18,5 +18,8 @@
                 "$ref": "definitions.schema.json#/definitions/anyValue"
             }
         }
-    }
+    },
+    "required": [
+        "class"
+    ]
 }
