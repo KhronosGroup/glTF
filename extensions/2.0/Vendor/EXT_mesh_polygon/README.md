@@ -18,6 +18,8 @@ Draft
 
 Written against the glTF 2.0 spec.
 
+This extension depends on `KHR_mesh_primitive_restart`.
+
 ## Overview
 
 Extends glTF mesh primitives, adding an encoding of polygon primitive topology, including triangle indices for backwards-compatible rendering. While the core glTF 2.0 specification already allows polygons to be triangulated and encoded as TRIANGLES, TRIANGLE_STRIP, or TRIANGLE_FAN primitive modes, the original topology would be lost without the additional specification and metadata provided by this extension.
@@ -56,13 +58,7 @@ Index of an accessor containing indices satisfying all requirements associated w
 
 Each polygon is composed of 1 or more loops. The first loop in each polygon represents the polygon's exterior ring, or boundary. Additional loops, if any, represent interior rings ("holes") within the polygon. Polygons must be fully-connected: holes cannot intersect the exterior ring, and additional exterior rings ("islands") are not allowed.
 
-Each loop must be separated by a primitive restart value, including loops associated with different polygons. Primitive restart values applicable to each accessor type are:
-
-| `accessor.componentType`     | restart value             |
-| ---------------------------- | ------------------------- |
-| `5121`&nbsp;(UNSIGNED_BYTE)  | `255` (0xFF)              |
-| `5123`&nbsp;(UNSIGNED_SHORT) | `65535` (0xFFFF)          |
-| `5125`&nbsp;(UNSIGNED_INT)   | `4294967295` (0xFFFFFFFF) |
+Each loop must be separated by a primitive restart value, including loops associated with different polygons. Primitive restart values applicable to each accessor type are defined by `KHR_mesh_primitive_restart`; see [Dependency on `KHR_mesh_primitive_restart`](#dependency-on-khr_mesh_primitive_restart).
 
 A single mesh primitive may contain any number of line loops, defining 1 exterior and >=0 interior rings for any number of polygons. Each polygon is associated with its loop(s) within the mesh primitive according to the `indicesOffsets` extension property.
 
@@ -137,6 +133,6 @@ One valid encoding of `EXT_mesh_polygon` for this polygon set, based on `UNSIGNE
 
 The `"EXT_mesh_polygon"` string must be added to the root-level `extensionsUsed` array. Where preservation of polygon topology — not just display of equivalent triangles — is required, the string should also be added to the root-level `extensionsRequired` array. As the extension is intentionally backwards-compatible for rendering purposes, the extension is expected to be optional in most cases.
 
-## Known Implementations
+## Dependency on `KHR_mesh_primitive_restart`
 
-- TODO
+Extension `KHR_mesh_primitive_restart` defines primitive restart indices for accessor component types `5121` (UNSIGNED_BYTE), `5123` (UNSIGNED_SHORT), and `5125` (UNSIGNED_INT), used by this extension's `loopIndices` accessor.
