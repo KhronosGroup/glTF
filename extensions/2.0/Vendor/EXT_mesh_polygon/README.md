@@ -62,7 +62,7 @@ Each loop must be separated by a primitive restart value, including loops associ
 
 A single mesh primitive may contain any number of line loops, defining 1 exterior and >=0 interior rings for any number of polygons. Each polygon is associated with its loop(s) within the mesh primitive according to the `indicesOffsets` extension property.
 
-As with triangle-based topology, the determinant of the node’s global transform defines the winding order of a primitive. If the determinant is positive, winding order of exterior rings is counterclockwise and winding order of interior rings (holes) is clockwise; if negative, winding order of exterior rings is clockwise and winding order of interior rings is counterclockwise.
+Loop indices, like triangle indices, are subject to winding order rules influenced by the instantiating node. Exterior loop indices follow the convention of front-facing triangles; interior loops (holes) follow the convention of back-facing triangles. For example, if front-facing triangles in a primitive extended with `EXT_mesh_polygon` use counterclockwise winding order, then exterior loops of the same primitive use counterclockwise order, and interior loops use clockwise order.
 
 - **Type:** `number`
 - **Required:** ✓ Yes
