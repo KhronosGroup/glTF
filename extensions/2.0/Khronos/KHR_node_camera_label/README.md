@@ -3,7 +3,7 @@ Copyright 2026 The Khronos Group Inc.
 SPDX-License-Identifier: CC-BY-4.0
 -->
 
-# KHR\_user\_camera\_label
+# KHR\_node\_camera\_label
 
 ## Contributors
 
@@ -29,7 +29,7 @@ The `nodes` array of a glTF asset can reference one or more cameras. This extens
 * Camera type: whether the camera is a _viewing camera_. A viewing camera is a camera node whose information can be used to set the initial viewpoint for viewing or interaction, serving real-time browsing and interactive scene presentation.
 * Recommended display devices: the recommended display devices for the corresponding camera.
 
-The extension is located in the `extensions` property of a node. It provides informative hints related to viewing and presentation. Implementations can choose whether to use this extension during loading and parsing, without affecting the correct loading and basic display of the asset.
+The extension is located in the `extensions` property of a node that has a `camera` property. It provides informative hints related to viewing and presentation. Implementations can choose whether to use this extension during loading and parsing, without affecting the correct loading and basic display of the asset.
 
 ## glTF Schema Updates
 
@@ -37,8 +37,8 @@ The extension object is placed in the `extensions` property of a node and contai
 
 |             | Type       | Description | Required |
 | ----------- | ---------- | ----------- | -------- |
-| **default** | `boolean`  | Specifies whether the camera node is a viewing camera. When `true`, the camera node is a viewing camera and its camera parameters meet the requirements of the initial camera parameters. When `false`, the camera node is not a viewing camera. | No |
-| **devices** | `string[]` | Identifies one or more recommended display devices for the camera node. Valid values are `"phone"` (mobile devices), `"hmd"` (head-mounted displays), `"tablet"` (tablet devices), `"tv"` (television or large-screen display devices), and `"pc"` (desktop or laptop computers). | No |
+| **default** | `boolean`  | Specifies whether the camera node is a viewing camera. When `true`, the camera node is a viewing camera and its camera parameters meet the requirements of the initial camera parameters. When `false` or undefined, the camera node is not a viewing camera. | No, default: `false` |
+| **devices** | `string[]` | Identifies one or more recommended display devices for the camera node. When present, the array MUST contain at least one element; otherwise, this property SHOULD be omitted. Valid values are `"phone"` (mobile devices), `"hmd"` (head-mounted displays), `"tablet"` (tablet devices), `"tv"` (television or large-screen display devices), and `"pc"` (desktop or laptop computers). | No |
 
 The extension MUST be listed in the top-level `extensionsUsed` array when used. Since the extension does not affect correct loading and basic display of the asset, it SHOULD NOT be listed in `extensionsRequired`.
 
@@ -47,7 +47,7 @@ The extension MUST be listed in the top-level `extensionsUsed` array when used. 
 ```json
 {
     "extensionsUsed": [
-        "KHR_user_camera_label"
+        "KHR_node_camera_label"
     ],
     "cameras": [{
         "type": "perspective",
@@ -58,7 +58,7 @@ The extension MUST be listed in the top-level `extensionsUsed` array when used. 
     "nodes": [{
         "camera": 0,
         "extensions": {
-            "KHR_user_camera_label": {
+            "KHR_node_camera_label": {
                 "default": true,
                 "devices": ["hmd", "pc"]
             }
@@ -69,7 +69,7 @@ The extension MUST be listed in the top-level `extensionsUsed` array when used. 
 
 ### JSON Schema
 
-* [KHR_user_camera_label node extension object](schema/node.KHR_user_camera_label.schema.json)
+* [KHR_node_camera_label node extension object](schema/node.KHR_node_camera_label.schema.json)
 
 ## Known Implementations
 
