@@ -38,7 +38,7 @@ The extension object is placed in the `extensions` property of a node and contai
 
 |           | Type      | Description | Required |
 | --------- | --------- | ----------- | -------- |
-| **modes** | `object[]` | Array of viewing format constraint objects. Each object contains a `type` property and a property matching the value of `type` that holds the constraints of that viewing format. | :white_check_mark: Yes |
+| **modes** | `object[]` | Array of viewing format constraint objects. The array MUST contain at least one element. Each object contains a `type` property and a property matching the value of `type` that holds the constraints of that viewing format. | :white_check_mark: Yes |
 
 The extension MUST be listed in the top-level `extensionsUsed` array when used. Since the extension does not affect correct loading and basic display of the asset, it SHOULD NOT be listed in `extensionsRequired`.
 

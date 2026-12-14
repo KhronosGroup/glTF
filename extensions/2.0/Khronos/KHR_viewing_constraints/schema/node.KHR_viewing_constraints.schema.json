@@ -203,7 +203,8 @@
                 "required": [
                     "type"
                 ]
-            }
+            },
+            "minItems": 1
         },
         "extensions": {},
         "extras": {}
