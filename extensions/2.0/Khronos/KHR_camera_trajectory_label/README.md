@@ -47,7 +47,7 @@ The extension object is placed in the `extensions` property of an animation and 
 |             | Type       | Description | Required |
 | ----------- | ---------- | ----------- | -------- |
 | **type**    | `string`   | The type of the camera trajectory. Valid values are `"captured"` (captured trajectory parameters) and `"processed"` (processed trajectory parameters, that is, non-captured camera trajectories, such as trajectory parameters calculated or generated based on the captured trajectory). | No |
-| **devices** | `string[]` | Identifies one or more recommended display devices for the camera trajectory. Valid values are `"phone"` (mobile devices), `"hmd"` (head-mounted displays), `"tablet"` (tablet devices), `"tv"` (television or large-screen display devices), and `"pc"` (desktop or laptop computers). | No |
+| **devices** | `string[]` | Identifies one or more recommended display devices for the camera trajectory. When present, the array MUST contain at least one element; otherwise, this property SHOULD be omitted. Valid values are `"phone"` (mobile devices), `"hmd"` (head-mounted displays), `"tablet"` (tablet devices), `"tv"` (television or large-screen display devices), and `"pc"` (desktop or laptop computers). | No |
 
 The extension MUST be listed in the top-level `extensionsUsed` array when used. Since the extension does not affect correct loading and basic display of the asset, it SHOULD NOT be listed in `extensionsRequired`.
 
