@@ -3,7 +3,7 @@ Copyright 2026 The Khronos Group Inc.
 SPDX-License-Identifier: CC-BY-4.0
 -->
 
-# KHR\_viewing\_constraints
+# KHR\_node\_viewing\_constraints
 
 ## Contributors
 
@@ -85,11 +85,11 @@ When `type` is `"egocentricThreeDof"`, the modes array element contains an `egoc
 ```json
 {
     "extensionsUsed": [
-        "KHR_viewing_constraints"
+        "KHR_node_viewing_constraints"
     ],
     "nodes": [{
         "extensions": {
-            "KHR_viewing_constraints": {
+            "KHR_node_viewing_constraints": {
                 "modes": [{
                     "type": "egocentricSixDof",
                     "egocentricSixDof": {
@@ -126,7 +126,7 @@ When `type` is `"egocentricThreeDof"`, the modes array element contains an `egoc
 
 ### JSON Schema
 
-* [KHR_viewing_constraints node extension object](schema/node.KHR_viewing_constraints.schema.json)
+* [KHR_node_viewing_constraints node extension object](schema/node.KHR_node_viewing_constraints.schema.json)
 
 ## Known Implementations
 
