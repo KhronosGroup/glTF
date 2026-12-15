@@ -34,7 +34,7 @@ The extension does not define which nodes, materials, animations, or other objec
 
 ## Extension usage (Normative)
 
-An asset containing a character **MUST** list `KHR_character` in `extensionsUsed`; that listing designates the asset as containing a character. The asset **MAY** also list `KHR_character` in `extensionsRequired` according to the rules of the glTF 2.0 specification.
+Listing `KHR_character` in `extensionsUsed` designates the asset as containing a character. Such an asset **MAY** also list `KHR_character` in `extensionsRequired` according to the rules of the glTF 2.0 specification.
 
 This extension defines no extension object. A `KHR_character` property **MUST NOT** appear in any `extensions` object.
 
@@ -44,7 +44,7 @@ A consumer claiming support for this extension **MUST** recognize `KHR_character
 
 The `KHR_character` designation covers at most one character in a glTF asset. It neither prohibits unrelated scene content nor identifies which nodes or other objects belong to that character. Representation of multiple characters within a single asset is outside the scope of this extension.
 
-## Declaration (Normative)
+## Declaration example (Informative)
 
 ```json
 {
@@ -168,14 +168,14 @@ An XMP packet describes, for metadata consumers, the glTF objects that reference
 
 - Consumers cannot infer character ownership or relationships unless another extension defines them.
 - Consumers can use the character designation as a signal to inspect `extensionsUsed` for independently defined character-related extensions.
-- Listing `KHR_character` in `extensionsRequired` suits only assets that are meaningful solely to character-aware hosts; the designation itself does not affect loading.
+- The designation carries no data needed to load or render the asset, so listing `KHR_character` in `extensionsRequired` causes consumers that do not support it to reject an otherwise loadable asset. That suits only assets meaningful solely to character-aware hosts.
 
 ## Known implementations (Informative)
 
 - [0b5vr/khr-character-testbed](https://github.com/0b5vr/khr-character-testbed) - Three.js viewer and VRM-to-KHR_character converter.
 - [Kjakubzak/khr_character_testbed](https://github.com/Kjakubzak/khr_character_testbed) - UnityGLTF importer, exporter, sample assets, and Unity demos.
 
-## JSON Schema
+## Schema
 
 This extension defines no JSON schema.
 
