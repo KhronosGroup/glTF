@@ -26,7 +26,7 @@ Written against the glTF 2.0 specification.
 
 Requires the extensions: `KHR_character` and `KHR_character_expression`.
 
-Assets using `KHR_character_expression_suppression` **MUST** list `KHR_character_expression_suppression`, `KHR_character_expression`, and `KHR_character` in `extensionsUsed`. They **MUST** contain the top-level `KHR_character` and `KHR_character_expression` extension objects. A `KHR_character_expression_suppression` object **MUST** be attached to an expression entry in the top-level `KHR_character_expression.expressions` array.
+Assets using `KHR_character_expression_suppression` **MUST** list `KHR_character_expression_suppression`, `KHR_character_expression`, and `KHR_character` in `extensionsUsed`. They **MUST** contain the top-level `KHR_character_expression` extension object. A `KHR_character_expression_suppression` object **MUST** be attached to an expression entry in the top-level `KHR_character_expression.expressions` array.
 
 ## Overview (Informative)
 
@@ -137,7 +137,7 @@ The [evaluation pipeline overview](../KHR_character_expression/README.md#evaluat
 
 ## Suppression example (Informative)
 
-The following partial fragment omits the `asset` object, dependency declarations, the top-level `KHR_character` object, the referenced animations, and the derived expression extensions that list each entry's channels. In this fragment, `aa` is expression index 0, `happy` is index 1, and `angry` is index 2.
+The following partial fragment omits the `asset` object, dependency declarations, the referenced animations, and the derived expression extensions that list each entry's channels. In this fragment, `aa` is expression index 0, `happy` is index 1, and `angry` is index 2.
 
 ```json
 {
@@ -192,7 +192,7 @@ For a driver intended to equal a threshold, or within rounding error of it, impl
 
 ## Custom-type examples (Informative)
 
-The following partial fragment omits the `asset` object, dependency declarations, the top-level `KHR_character` object, the top-level `KHR_character_expression` object and its expression entries, the source expression entry's `KHR_character_expression_suppression` object whose `suppressions` array contains the suppression, and the referenced animations. This bare custom suppression is valid and is ignored at runtime by this extension, so it does not alter the target driver:
+The following partial fragment omits the `asset` object, dependency declarations, the top-level `KHR_character_expression` object and its expression entries, the source expression entry's `KHR_character_expression_suppression` object whose `suppressions` array contains the suppression, and the referenced animations. This bare custom suppression is valid and is ignored at runtime by this extension, so it does not alter the target driver:
 
 ```json
 {
@@ -201,7 +201,7 @@ The following partial fragment omits the `asset` object, dependency declarations
 }
 ```
 
-The following partial fragment omits the `asset` object, dependency declarations, the top-level `KHR_character` object, the top-level `KHR_character_expression` object and its expression entries, the source expression entry's `KHR_character_expression_suppression` object whose `suppressions` array contains the suppression, and the referenced animations. It demonstrates where a portable companion extension would be attached. The payload is illustrative; only the `ACME_expression_suppression_curve` specification can define its attenuation.
+The following partial fragment omits the `asset` object, dependency declarations, the top-level `KHR_character_expression` object and its expression entries, the source expression entry's `KHR_character_expression_suppression` object whose `suppressions` array contains the suppression, and the referenced animations. It demonstrates where a portable companion extension would be attached. The payload is illustrative; only the `ACME_expression_suppression_curve` specification can define its attenuation.
 
 ```json
 {
@@ -225,7 +225,7 @@ A validator that claims to validate this extension **MUST** additionally:
 
 - verify placement on an expression entry;
 - resolve every `target` against the top-level expressions array;
-- verify the required extension declarations and top-level dependency objects;
+- verify the required extension declarations and the presence of the top-level `KHR_character_expression` object;
 - for a custom type with a same-named companion object, verify ordinary `extensionsUsed` and `extensionsRequired` declarations; and
 - apply any additional structural rules defined by a supported companion specification.
 

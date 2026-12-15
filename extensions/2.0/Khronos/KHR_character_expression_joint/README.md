@@ -26,7 +26,7 @@ Written against the glTF 2.0 specification.
 
 Requires the extensions: `KHR_character` and `KHR_character_expression`.
 
-Assets using `KHR_character_expression_joint` **MUST** list `KHR_character_expression_joint`, `KHR_character_expression`, and `KHR_character` in `extensionsUsed`. They **MUST** contain the top-level `KHR_character` and `KHR_character_expression` extension objects. A `KHR_character_expression_joint` object **MUST** be attached to an expression entry in that top-level `KHR_character_expression` object.
+Assets using `KHR_character_expression_joint` **MUST** list `KHR_character_expression_joint`, `KHR_character_expression`, and `KHR_character` in `extensionsUsed`. They **MUST** contain the top-level `KHR_character_expression` extension object. A `KHR_character_expression_joint` object **MUST** be attached to an expression entry in that top-level `KHR_character_expression` object.
 
 A listed channel **MAY** use `KHR_animation_pointer`. Assets using this form **MUST** list `KHR_animation_pointer` in `extensionsUsed`.
 
@@ -40,7 +40,7 @@ Channels listed here produce responses only on a consumer that supports this ext
 
 ## Extension structure (Normative)
 
-The following partial fragment omits the `asset` object, dependency declarations, the top-level `KHR_character` object, nodes, accessors, buffers, and the referenced animation.
+The following partial fragment omits the `asset` object, dependency declarations, nodes, accessors, buffers, and the referenced animation.
 
 ```json
 {

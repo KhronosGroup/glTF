@@ -26,7 +26,7 @@ Written against the glTF 2.0 specification.
 
 Requires the extensions: `KHR_character` and `KHR_character_expression`.
 
-Assets using `KHR_character_expression_mapping` **MUST** list `KHR_character_expression_mapping`, `KHR_character_expression`, and `KHR_character` in `extensionsUsed`. They **MUST** contain top-level objects for all three extensions.
+Assets using `KHR_character_expression_mapping` **MUST** list `KHR_character_expression_mapping`, `KHR_character_expression`, and `KHR_character` in `extensionsUsed`. They **MUST** contain top-level `KHR_character_expression` and `KHR_character_expression_mapping` extension objects.
 
 ## Overview (Informative)
 
@@ -153,7 +153,6 @@ The mapping-set identifier `vrm1_expressions` denotes the VRM 1.0 preset express
     }
   ],
   "extensions": {
-    "KHR_character": {},
     "KHR_character_expression": {
       "expressions": [
         {
@@ -207,7 +206,7 @@ The JSON Schema enforces the required `expressionSetMappings` property, nonempty
 
 A validator that claims to validate this extension **MUST** additionally:
 
-- verify placement on the top-level glTF object and the required extension declarations and dependency objects; and
+- verify placement on the top-level glTF object, the required extension declarations, and the presence of the top-level `KHR_character_expression` object; and
 - resolve every `source` against `KHR_character_expression.expressions`.
 
 Such a validator **MUST NOT** report an error or warning solely because a mapping entry's `name` differs from the referenced expression entry's `name`. The referenced expression entry remains subject to the name validity requirements of `KHR_character_expression`.

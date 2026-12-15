@@ -26,7 +26,7 @@ Written against the glTF 2.0 specification.
 
 Requires the extension: `KHR_character`.
 
-Assets using `KHR_character_reference_pose` **MUST** list `KHR_character_reference_pose` and `KHR_character` in `extensionsUsed`. They **MUST** contain a top-level `KHR_character` extension object.
+Assets using `KHR_character_reference_pose` **MUST** list `KHR_character_reference_pose` and `KHR_character` in `extensionsUsed`.
 
 ## Overview (Informative)
 
@@ -42,7 +42,7 @@ An asset **MAY** list `KHR_character_reference_pose` in `extensionsRequired`. A 
 
 ### Extension object
 
-The following partial fragment omits the `asset` object, dependency declarations, the top-level `KHR_character` object, nodes, accessors, and buffers. It shows the extension on a tagged animation.
+The following partial fragment omits the `asset` object, dependency declarations, nodes, accessors, and buffers. It shows the extension on a tagged animation.
 
 ```json
 {
@@ -121,7 +121,7 @@ The JSON Schema enforces only the extension object's local structure: `poseType`
 A glTF Validator or authoring tool that claims to validate this extension **MUST** perform the cross-object checks that JSON Schema cannot express:
 
 - verify extension placement on an animation;
-- verify the required extension declarations and the top-level `KHR_character` object;
+- verify the required extension declarations;
 - resolve each channel, sampler, node, and accessor index;
 - verify that every channel target is ordinary node TRS;
 - verify that every channel-referenced input accessor has exactly one element;
@@ -242,10 +242,7 @@ Complete example showing a reference pose, labeled `t_pose`, for a simple three-
         { "input": 0, "output": 6, "interpolation": "STEP" }
       ]
     }
-  ],
-  "extensions": {
-    "KHR_character": {}
-  }
+  ]
 }
 ```
 
