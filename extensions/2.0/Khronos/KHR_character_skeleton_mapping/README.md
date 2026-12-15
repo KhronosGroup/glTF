@@ -26,7 +26,7 @@ Written against the glTF 2.0 specification.
 
 Requires the extension: `KHR_character`.
 
-Assets using `KHR_character_skeleton_mapping` **MUST** list `KHR_character_skeleton_mapping` and `KHR_character` in `extensionsUsed`. They **MUST** contain top-level `KHR_character_skeleton_mapping` and `KHR_character` extension objects.
+Assets using `KHR_character_skeleton_mapping` **MUST** list `KHR_character_skeleton_mapping` and `KHR_character` in `extensionsUsed`. They **MUST** contain a top-level `KHR_character_skeleton_mapping` extension object.
 
 ## Overview (Informative)
 
@@ -100,7 +100,6 @@ The mapping-set identifier below is `vrm1_humanoid`, which denotes the [VRM 1.0 
     { "name": "RightHand" }
   ],
   "extensions": {
-    "KHR_character": {},
     "KHR_character_skeleton_mapping": {
       "skeletalRigMappings": {
         "vrm1_humanoid": {
@@ -119,7 +118,7 @@ The mapping-set identifier below is `vrm1_humanoid`, which denotes the [VRM 1.0 
 
 ## Validation boundary
 
-The JSON Schemas enforce the presence of a nonempty `skeletalRigMappings` object, nonempty mapping sets, nonempty mapping-set and role identifiers, association shape, and non-negative `node` indices. A validator that claims to validate this extension **MUST** additionally resolve every `node` index against the top-level `nodes` array and verify the required extension declarations and top-level dependency objects. Such a validator **MUST NOT** report an error or warning solely because an association's `name` differs from the referenced node's `name`, including when that node has no `name`.
+The JSON Schemas enforce the presence of a nonempty `skeletalRigMappings` object, nonempty mapping sets, nonempty mapping-set and role identifiers, association shape, and non-negative `node` indices. A validator that claims to validate this extension **MUST** additionally resolve every `node` index against the top-level `nodes` array and verify the required extension declarations. Such a validator **MUST NOT** report an error or warning solely because an association's `name` differs from the referenced node's `name`, including when that node has no `name`.
 
 Validators are not required to dereference a mapping-set identifier, understand external role semantics, verify role completeness, identify skin joints, or run a retargeter. A validator that knows a mapping set's vocabulary **MUST NOT** report an error solely because that vocabulary does not define one of the mapping set's role identifiers; it **SHOULD** report a warning.
 

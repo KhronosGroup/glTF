@@ -34,15 +34,17 @@ The extension does not define which nodes, materials, animations, or other objec
 
 ## Extension usage (Normative)
 
-The `KHR_character` object **MUST** be attached to the top-level glTF object. The asset **MUST** list `KHR_character` in `extensionsUsed` and **MAY** list it in `extensionsRequired` according to the rules of the glTF 2.0 specification.
+An asset containing a character **MUST** list `KHR_character` in `extensionsUsed`; that listing designates the asset as containing a character. The asset **MAY** also list `KHR_character` in `extensionsRequired` according to the rules of the glTF 2.0 specification.
 
-A consumer claiming support for this extension **MUST** recognize the `KHR_character` object and make the character designation available to host logic. Support does not require the consumer to traverse, render, animate, or otherwise operate on the character. A consumer that cannot provide this minimum behavior **MUST** treat an asset listing `KHR_character` in `extensionsRequired` as unsupported, according to the glTF 2.0 extension rules.
+This extension defines no extension object. A `KHR_character` property **MUST NOT** appear in any `extensions` object.
+
+A consumer claiming support for this extension **MUST** recognize `KHR_character` in `extensionsUsed` and make the character designation available to host logic. Support does not require the consumer to traverse, render, animate, or otherwise operate on the character. A consumer that cannot provide this minimum behavior **MUST** treat an asset listing `KHR_character` in `extensionsRequired` as unsupported, according to the glTF 2.0 extension rules.
 
 ### Multiple characters
 
 The `KHR_character` designation covers at most one character in a glTF asset. It neither prohibits unrelated scene content nor identifies which nodes or other objects belong to that character. Representation of multiple characters within a single asset is outside the scope of this extension.
 
-## Extension structure (Normative)
+## Declaration (Normative)
 
 ```json
 {
@@ -51,20 +53,13 @@ The `KHR_character` designation covers at most one character in a glTF asset. It
   },
   "extensionsUsed": [
     "KHR_character"
-  ],
-  "extensions": {
-    "KHR_character": {}
-  }
+  ]
 }
 ```
 
-### Properties
-
-The `KHR_character` object defines no properties.
-
 ## Validation boundary (Normative)
 
-A validator claiming support for this extension **MUST** validate the `KHR_character` object against its schema and **MUST** verify its placement on the top-level glTF object. Ordinary glTF validation governs the `extensionsUsed` and `extensionsRequired` declarations.
+A validator claiming support for this extension **MUST** report an error for a `KHR_character` property in any `extensions` object. Ordinary glTF validation governs the `extensionsUsed` and `extensionsRequired` declarations.
 
 ## Metadata guidance (Informative)
 
@@ -112,8 +107,6 @@ An XMP packet describes, for metadata consumers, the glTF objects that reference
   },
   "extensionsUsed": ["KHR_character", "KHR_xmp_json_ld"],
   "extensions": {
-    "KHR_character": {},
-
     "KHR_xmp_json_ld": {
       "packets": [
         {
@@ -175,15 +168,16 @@ An XMP packet describes, for metadata consumers, the glTF objects that reference
 
 - Consumers cannot infer character ownership or relationships unless another extension defines them.
 - Consumers can use the character designation as a signal to inspect `extensionsUsed` for independently defined character-related extensions.
+- Listing `KHR_character` in `extensionsRequired` suits only assets that are meaningful solely to character-aware hosts; the designation itself does not affect loading.
 
 ## Known implementations (Informative)
 
 - [0b5vr/khr-character-testbed](https://github.com/0b5vr/khr-character-testbed) - Three.js viewer and VRM-to-KHR_character converter.
 - [Kjakubzak/khr_character_testbed](https://github.com/Kjakubzak/khr_character_testbed) - UnityGLTF importer, exporter, sample assets, and Unity demos.
 
-## Schema
+## JSON Schema
 
-- [glTF.KHR_character.schema.json](./schema/glTF.KHR_character.schema.json)
+This extension defines no JSON schema.
 
 ## Appendix: Full Khronos Copyright Statement
 

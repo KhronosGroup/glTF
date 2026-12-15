@@ -26,7 +26,7 @@ Written against the glTF 2.0 specification and the [glTF 2.0 Asset Object Model]
 
 Requires the extensions: `KHR_character`, `KHR_character_expression`, `KHR_animation_pointer`, and `KHR_texture_transform`.
 
-Assets using `KHR_character_expression_texture_transform` **MUST** list `KHR_character_expression_texture_transform`, `KHR_character_expression`, `KHR_character`, `KHR_animation_pointer`, and `KHR_texture_transform` in `extensionsUsed`. They **MUST** contain the top-level `KHR_character` and `KHR_character_expression` extension objects. A `KHR_character_expression_texture_transform` object **MUST** be attached to an expression entry in that top-level `KHR_character_expression` object.
+Assets using `KHR_character_expression_texture_transform` **MUST** list `KHR_character_expression_texture_transform`, `KHR_character_expression`, `KHR_character`, `KHR_animation_pointer`, and `KHR_texture_transform` in `extensionsUsed`. They **MUST** contain the top-level `KHR_character_expression` extension object. A `KHR_character_expression_texture_transform` object **MUST** be attached to an expression entry in that top-level `KHR_character_expression` object.
 
 Every listed channel uses `KHR_animation_pointer` to target a property of an authored `KHR_texture_transform` object as described below.
 
@@ -40,7 +40,7 @@ The concrete target is supplied entirely by the listed channel's `KHR_animation_
 
 ## Extension structure (Normative)
 
-The following partial fragment omits the `asset` object, dependency declarations, the top-level `KHR_character` object, materials, texture-transform objects, animations, accessors, and buffers.
+The following partial fragment omits the `asset` object, dependency declarations, materials, texture-transform objects, animations, accessors, and buffers.
 
 ```json
 {
@@ -136,7 +136,7 @@ On a listed channel that does not address discrete regions, including continuous
 
 ## Partial animation-channel example (Informative)
 
-The following partial fragment omits the `asset` object, dependency declarations, the top-level `KHR_character` object, the top-level `KHR_character_expression` object and its expression entries, the `KHR_character_expression_texture_transform` object whose `channels` array lists the channel, the containing animation and its sampler, the material and the `KHR_texture_transform` object at the pointed-to location, accessors, buffers, and matching authored initial values.
+The following partial fragment omits the `asset` object, dependency declarations, the top-level `KHR_character_expression` object and its expression entries, the `KHR_character_expression_texture_transform` object whose `channels` array lists the channel, the containing animation and its sampler, the material and the `KHR_texture_transform` object at the pointed-to location, accessors, buffers, and matching authored initial values.
 
 ```json
 {

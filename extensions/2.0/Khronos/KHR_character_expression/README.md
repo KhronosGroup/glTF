@@ -26,7 +26,7 @@ Written against the glTF 2.0 specification and the [glTF 2.0 Asset Object Model]
 
 Requires the extension: `KHR_character`.
 
-Assets using `KHR_character_expression` **MUST** list `KHR_character_expression` and `KHR_character` in `extensionsUsed`. They **MUST** contain top-level `KHR_character_expression` and `KHR_character` extension objects.
+Assets using `KHR_character_expression` **MUST** list `KHR_character_expression` and `KHR_character` in `extensionsUsed`. They **MUST** contain a top-level `KHR_character_expression` extension object.
 
 Other extensions may define animation-channel targets or add metadata to expression entries. Their normal `extensionsUsed` and `extensionsRequired` rules continue to apply.
 
@@ -76,7 +76,7 @@ Each expression entry pairs a descriptive `name` with a standard glTF animation.
 
 ## Extension structure (Normative)
 
-The following partial fragment omits the `asset` object, dependency declarations, the top-level `KHR_character` object, the referenced animations, and the derived expression extensions that list each entry's channels. It shows only properties that this extension defines; as shown, neither entry produces a response record.
+The following partial fragment omits the `asset` object, dependency declarations, the referenced animations, and the derived expression extensions that list each entry's channels. It shows only properties that this extension defines; as shown, neither entry produces a response record.
 
 ```json
 {
@@ -295,7 +295,7 @@ Core glTF requires every extension needed to load or render an asset to be liste
 
 ## Extension example with metadata (Informative)
 
-The following partial fragment omits the `asset` object, dependency declarations, the top-level `KHR_character` object, and the referenced animations. It uses placeholder names for three derived expression extensions.
+The following partial fragment omits the `asset` object, dependency declarations, and the referenced animations. It uses placeholder names for three derived expression extensions.
 
 ```json
 {

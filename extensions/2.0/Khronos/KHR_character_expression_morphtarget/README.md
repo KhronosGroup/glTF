@@ -26,7 +26,7 @@ Written against the glTF 2.0 specification.
 
 Requires the extensions: `KHR_character` and `KHR_character_expression`.
 
-Assets using `KHR_character_expression_morphtarget` **MUST** list `KHR_character_expression_morphtarget`, `KHR_character_expression`, and `KHR_character` in `extensionsUsed`. They **MUST** contain the top-level `KHR_character` and `KHR_character_expression` extension objects. A `KHR_character_expression_morphtarget` object **MUST** be attached to an expression entry in that top-level `KHR_character_expression` object.
+Assets using `KHR_character_expression_morphtarget` **MUST** list `KHR_character_expression_morphtarget`, `KHR_character_expression`, and `KHR_character` in `extensionsUsed`. They **MUST** contain the top-level `KHR_character_expression` extension object. A `KHR_character_expression_morphtarget` object **MUST** be attached to an expression entry in that top-level `KHR_character_expression` object.
 
 A listed channel **MAY** use `KHR_animation_pointer` as described below. Assets using this form **MUST** list `KHR_animation_pointer` in `extensionsUsed`; it is not an unconditional dependency of this extension.
 
@@ -40,7 +40,7 @@ Channels listed here produce responses only on a consumer that supports this ext
 
 ## Extension structure (Normative)
 
-The following partial fragment omits the `asset` object, dependency declarations, the top-level `KHR_character` object, nodes, meshes, animations, accessors, and buffers.
+The following partial fragment omits the `asset` object, dependency declarations, nodes, meshes, animations, accessors, and buffers.
 
 ```json
 {
@@ -97,7 +97,7 @@ For `B = [0.25, 0.5, 0.75]`, a complete-array contribution of `[0.25, 0, -0.25]`
 
 ## Partial animation examples (Informative)
 
-The following partial fragments omit the `asset` object, dependency declarations, the top-level `KHR_character` object, the top-level `KHR_character_expression` object and its expression entries, the `KHR_character_expression_morphtarget` objects whose `channels` arrays list these channels, each fragment's containing animation and its sampler, the targeted node and its mesh, accessors, buffers, and matching authored initial values. The two fragments belong to different animations, because one animation cannot target both the complete weight vector of node `0` and one of its elements.
+The following partial fragments omit the `asset` object, dependency declarations, the top-level `KHR_character_expression` object and its expression entries, the `KHR_character_expression_morphtarget` objects whose `channels` arrays list these channels, each fragment's containing animation and its sampler, the targeted node and its mesh, accessors, buffers, and matching authored initial values. The two fragments belong to different animations, because one animation cannot target both the complete weight vector of node `0` and one of its elements.
 
 The ordinary core form identifies the complete weight vector:
 
