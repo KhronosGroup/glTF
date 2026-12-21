@@ -10,6 +10,6 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
     - name: REUSE Compliance Check
-      uses: fsfe/reuse-action@v1.1.1
+      uses: fsfe/reuse-action@v6
