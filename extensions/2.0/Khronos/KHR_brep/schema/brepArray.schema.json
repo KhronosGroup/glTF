@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KHR_brep BrepArray Properties",
+  "type": "object",
+  "description": "An array of B-reps",
+  "$ref": "glTFChildOfRootProperty.schema.json",
+  "properties": {
+    "brepTolerance": {
+      "$ref": "glTFid.schema.json"
+    },
+    "brepExtent": {
+      "$ref": "glTFid.schema.json"
+    },
+    "brepRegionCount": {
+      "$ref": "glTFid.schema.json"
+    },
+    "regionShellCount": {
+      "$ref": "glTFid.schema.json"
+    },
+    "regionType": {
+      "$ref": "glTFid.schema.json"
+    },
+    "shellFaceuseCount": {
+      "$ref": "glTFid.schema.json"
+    },
+    "shellWireEdgeCount": {
+      "$ref": "glTFid.schema.json"
+    },
+    "shellPointType": {
+      "$ref": "glTFid.schema.json"
+    },
+    "shellPointPosition": {
+      "$ref": "glTFid.schema.json"
+    },
+    "faceuseFaceIndex": {
+      "$ref": "glTFid.schema.json"
+    },
+    "faceuseOrientation": {
+      "$ref": "glTFid.schema.json"
+    },
+    "faceLoopCount": {
+      "$ref": "glTFid.schema.json"
+    },
+    "faceSurfaceType": {
+      "$ref": "glTFid.schema.json"
+    },
+    "faceTrimType": {
+      "$ref": "glTFid.schema.json"
+    },
+    "faceRange": {
+      "$ref": "glTFid.schema.json"
+    },
+    "loopEdgeuseCount": {
+      "$ref": "glTFid.schema.json"
+    },
+    "loopVertexIndex": {
+      "$ref": "glTFid.schema.json"
+    },
+    "edgeuseEdgeIndex": {
+      "$ref": "glTFid.schema.json"
+    },
+    "edgeuseOrientation": {
+      "$ref": "glTFid.schema.json"
+    },
+    "edgeuseNextRadialEdgeuseIndex": {
+      "$ref": "glTFid.schema.json"
+    },
+    "edgeuseRadialEntryType": {
+      "$ref": "glTFid.schema.json"
+    },
+    "edgeCurveType": {
+      "$ref": "glTFid.schema.json"
+    },
+    "edgeRange": {
+      "$ref": "glTFid.schema.json"
+    },
+    "edgeVertexIndices": {
+      "$ref": "glTFid.schema.json"
+    },
+    "wireEdgeCurveType": {
+      "$ref": "glTFid.schema.json"
+    },
+    "wireEdgeRange": {
+      "$ref": "glTFid.schema.json"
+    },
+    "wireEdgeVertexIndices": {
+      "$ref": "glTFid.schema.json"
+    },
+    "vertexPointType": {
+      "$ref": "glTFid.schema.json"
+    },
+    "vertexPointPosition": {
+      "$ref": "glTFid.schema.json"
+    }
+  },
+  "required": [
+    "brepTolerance",
+    "brepExtent",
+    "brepRegionCount",
+    "regionShellCount",
+    "regionType"
+  ],
+  "anyOf": [
+    {
+      "required": [
+        "shellFaceuseCount",
+        "faceuseFaceIndex",
+        "faceuseOrientation",
+        "loopEdgeuseCount",
+        "edgeuseEdgeIndex",
+        "edgeuseOrientation",
+        "edgeuseRadialEntryType",
+        "edgeuseNextRadialEdgeuseIndex",
+        "edgeVertexIndices",
+        "vertexPointPosition"
+      ]
+    },
+    {
+      "required": [
+        "shellWireEdgeCount",
+        "wireEdgeVertexIndices",
+        "vertexPointPosition"
+      ]
+    },
+    { "required": ["shellPointPosition"] }
+  ]
+}
