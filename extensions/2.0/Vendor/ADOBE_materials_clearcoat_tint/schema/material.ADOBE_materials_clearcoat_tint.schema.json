@@ -19,7 +19,7 @@
             "gltf_detailedDescription": "The colour of light allowed to be transmitted through the clearcoat layer of the material. A value of black means no light passes through. A value of white means all light passes through. These values are linear."
         },
         "clearcoatTintTexture": {
-            "allOf": [ { "$ref": "textureInfo.schema.json" } ],
+            "allOf": [ { "$ref": "material.textureInfo.schema.json" } ],
             "description": "The clearcoat layer tint texture.",
             "gltf_detailedDescription": "The clearcoat layer tint texture.  The values are stored in sRGB.  Assume white colour if no texture is supplied."
         },

@@ -18,7 +18,7 @@
             "default": [0, 0, 0]
         },
         "sheenColorTexture": {
-            "allOf": [ { "$ref": "textureInfo.schema.json" } ],
+            "allOf": [ { "$ref": "material.textureInfo.schema.json" } ],
             "description": "The sheen color (RGB) texture.",
             "gltf_detailedDescription": "The sheen color (RGB) texture. Stored in channel RGB, the sheen color is in sRGB transfer function."
         },
@@ -31,7 +31,7 @@
             "gltf_detailedDescription": "The sheen layer roughness of the material."
         },
         "sheenRoughnessTexture": {
-            "allOf": [ { "$ref": "textureInfo.schema.json" } ],
+            "allOf": [ { "$ref": "material.textureInfo.schema.json" } ],
             "description": "The sheen roughness (Alpha) texture.",
             "gltf_detailedDescription": "The sheen roughness (Alpha) texture. Stored in alpha channel, the roughness value is in linear space."
         },

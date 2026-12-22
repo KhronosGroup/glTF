@@ -14,7 +14,7 @@
             "gltf_detailedDescription": "This parameter scales the amount of specular reflection on non-metallic surfaces. It has no effect on metals."
         },
         "specularTexture": {
-            "allOf": [ { "$ref": "textureInfo.schema.json" } ],
+            "allOf": [ { "$ref": "material.textureInfo.schema.json" } ],
             "description": "A texture that defines the specular factor in the alpha channel.",
             "gltf_detailedDescription": "A texture that defines the specular factor in the alpha channel. This will be multiplied by specularFactor."
         },
@@ -31,7 +31,7 @@
             "gltf_detailedDescription": "This is an additional RGB color parameter that tints the specular reflection of non-metallic surfaces. At grazing angles, the reflection still blends to white, and the parameter has not effect on metals. The value is linear."
         },
         "specularColorTexture": {
-            "allOf": [ { "$ref": "textureInfo.schema.json" } ],
+            "allOf": [ { "$ref": "material.textureInfo.schema.json" } ],
             "description": "A texture that defines the F0 color of the specular reflection.",
             "gltf_detailedDescription": "A texture that defines the specular color in the RGB channels (encoded in sRGB). This will be multiplied by specularColorFactor."
         },
