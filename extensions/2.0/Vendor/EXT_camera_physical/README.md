@@ -92,6 +92,8 @@ The extension is added to a perspective `camera`. The following example describe
 
 ### Properties
 
+All lengths, including `focalLength` and `sensorSize`, are in **meters**, as elsewhere in glTF. Tools that show millimeters divide by 1000 on export and multiply by 1000 on import.
+
 | Name              | Type        | Description                                                   | Required |
 | ----------------- | ----------- | ------------------------------------------------------------- | -------- |
 | **focalLength**   | `number`    | Lens focal length, in meters.                                 | ✅ Yes   |
@@ -132,6 +134,27 @@ camera.perspective.aspectRatio = sensorSize[0] / sensorSize[1]
 
 In the general case (horizontal or fill fit, or a rendered aspect ratio that differs from the filmback) only the fitted sensor axis constrains the field of view, and `camera.perspective.aspectRatio` follows the output frame. Clients that read this extension to recover `(focalLength, sensorSize)` **must not** assume `aspectRatio = sensorSize[0] / sensorSize[1]`; `camera.perspective` remains the source of truth for the projection.
 
+### Implementation note: finding the sensor fit
+
+_This section is non-normative._
+
+The extension does not store the sensor-fit mode. An importer that needs it, for example to set up a physical camera in a DCC tool, can work it out by checking which sensor axis reproduces `yfov`:
+
+```
+vertical fit:    tan(yfov / 2) = sensorSize[1] / (2 * focalLength)
+horizontal fit:  tan(yfov / 2) = (sensorSize[0] / aspectRatio) / (2 * focalLength)
+```
+
+For example, take a 50 mm lens on a 27.99 × 19.22 mm sensor, exported with `aspectRatio = 16/9` and `yfov ≈ 0.31232`, so `tan(yfov / 2) ≈ 0.1574`. Vertical fit gives `0.1922` and horizontal fit gives `0.1574`, so the camera uses horizontal fit.
+
+- Compare with a small tolerance, because tools often store these values as 32-bit floats.
+- If both match, the sensor and frame have the same aspect ratio and either fit is correct.
+- If neither matches, `camera.perspective` still decides the framing. An importer can keep the sensor size and adjust the focal length to reproduce `yfov`, ideally with a warning to the user.
+- If `aspectRatio` is not defined, only vertical fit can be checked.
+- Comparing the sensor's aspect ratio with the frame's is not a reliable shortcut, because some tools fit the sensor width even when the sensor is wider than the frame.
+
+### Listing the extension
+
 Because a valid fallback is always provided, this extension **should** be listed in `extensionsUsed` and **should not** be listed in `extensionsRequired`.
 
 ## Non-goals
@@ -152,13 +175,14 @@ To keep this first proposal small and reviewable, the following are intentionall
 This section is the main purpose of publishing the proposal; feedback is requested on:
 
 1. **Core proposal.** Should glTF preserve the authored `focalLength` and `sensorSize` pair in addition to its existing projection parameters?
-2. **Units.** This draft uses **meters** for consistency with glTF's linear-distance convention. The optics industry universally uses **millimeters** for `focalLength` and `sensorSize`. Should those two properties be millimeters (matching authoring tools) while scene-space `focusDistance` stays in meters, or should everything stay in meters for internal consistency? (Note that OpenUSD is not a clean precedent here: `UsdGeomCamera` specifies focal length and aperture in _tenths of a scene unit_, which equals millimeters only when the stage's unit is centimeters.)
-3. **Secondary properties.** Keep `fStop` and `focusDistance` in the initial version, or defer them without changing the core proposal? (`sensorShift` / off-center frustums have been moved to [Non-goals](#non-goals) for this version.)
-4. **Attachment point.** Is `camera` the right object, versus the `node` that references it?
+2. **Secondary properties.** Keep `fStop` and `focusDistance` in the initial version, or defer them without changing the core proposal? (`sensorShift` / off-center frustums have been moved to [Non-goals](#non-goals) for this version.)
+3. **Attachment point.** Is `camera` the right object, versus the `node` that references it?
 
 ## Known Implementations
 
-None yet — this is a proposal. Implementer interest from exporters (e.g. the Blender glTF exporter) and runtimes/loaders (e.g. three.js, Babylon.js, model-viewer) is actively sought; please comment on the pull request.
+- **three.js** (plugin for `GLTFLoader` and `GLTFExporter`) and **Blender** (import and export add-on), both by the author of this proposal: [saultoresan/camera-physical-gltf](https://github.com/saultoresan/camera-physical-gltf), with a [live demo](https://saultoresan.github.io/camera-physical-gltf/). They read and write `focalLength` and `sensorSize`. They do not support `fStop` or `focusDistance` yet.
+
+Implementations from other vendors are actively sought, in exporters, importers and runtimes. Please comment on the pull request.
 
 ## Resources
 
