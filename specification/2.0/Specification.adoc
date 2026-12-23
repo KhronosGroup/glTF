@@ -2673,7 +2673,7 @@ The base metallic-roughness material model is defined by the following parameter
 * _metalness_ - The metalness of the material; values range from stem:[0.0] (non-metal) to stem:[1.0] (metal); see <<appendix-b-brdf-implementation, Appendix B>> for the interpretation of intermediate values.
 * _roughness_ - The roughness of the material; values range from stem:[0.0] (smooth) to stem:[1.0] (rough).
 
-The base color has two different interpretations depending on the value of metalness. When the material is a metal, the base color is the specific measured reflectance value at normal incidence (F0). For a non-metal, the base color represents the reflected diffuse color of the material. The F0 value for non-metals is fixed at 4% (0.04).
+The base color has two different interpretations depending on the value of metalness. When the material is a metal, the base color is the specific measured reflectance value at normal incidence, also known as stem:[F_0]. For a non-metal, the base color represents the reflected diffuse color of the material. The stem:[F_0] value for non-metals is fixed at 4% (0.04).
 
 The value for each of these parameters **MAY** be defined using factors and/or textures (e.g., `baseColorTexture` and `baseColorFactor`). If a texture is not given, all respective texture components within this material model have a value of stem:[1.0]. The factor value is a linear multiplier for the corresponding texture components.
 
@@ -2775,7 +2775,7 @@ The following example shows a material that uses two textures.
 ----
 ====
 
-Implementations of the bidirectional reflectance distribution function (BRDF) itself **MAY** vary based on device performance and resource constraints. See <<appendix-b-brdf-implementation,Appendix B>> for more details on the BRDF calculations.
+Implementations of the bidirectional reflectance distribution function (BRDF) itself **MAY** vary based on device performance and resource constraints, within the requirements listed in <<appendix-b-brdf-implementation,Appendix B>>.
 
 [[emissive]]
 === Emissive Parameter
@@ -3981,31 +3981,50 @@ include::JsonSchemaReference.adoc[]
 [[appendix-b-brdf-implementation-general]]
 == General
 
-This appendix presents the bidirectional reflectance distribution function (BRDF) of the glTF {version} metallic-roughness material. The BRDF describes the reflective properties of the surface of a physically based material. For a pair of directions, the BRDF returns how much light from the incoming direction is reflected from the surface in the outgoing direction.
+This appendix presents the bidirectional reflectance distribution function (BRDF) of the glTF {version} metallic-roughness material.
+
+The BRDF describes the reflective properties of a physically based material's surface. Given incoming and outgoing directions latexmath:[\mathbf{l}] and latexmath:[\mathbf{v}], respectively, along with the surface normal latexmath:[\mathbf{n}], the BRDF latexmath:[f(\mathbf{l}, \mathbf{v}, \mathbf{n})] defines the ratio of differential outgoing radiance latexmath:[dL_o(\mathbf{v})] to differential incoming irradiance latexmath:[dE_i(\mathbf{l})], determining how much light from the incoming direction is reflected off the surface in the outgoing direction.
+
+Because differential irradiance equals incoming radiance scaled by the geometric cosine foreshortening factor over a differential solid angle latexmath:[d\mathbf{l}]:
+
+[latexmath]
+++++
+dE_i(\mathbf{l}) = L_i(\mathbf{l}) \, \max(\mathbf{n} \cdot \mathbf{l}, 0) \, d\mathbf{l},
+++++
+
+computing outgoing radiance latexmath:[L_o(\mathbf{v})] in a renderer requires multiplying the BRDF by these terms when integrating over the upper hemisphere latexmath:[\Omega] centered on latexmath:[\mathbf{n}]:
+
+[latexmath]
+++++
+L_o(\mathbf{v}) = \int_{\Omega} f(\mathbf{l}, \mathbf{v}, \mathbf{n}) \, L_i(\mathbf{l}) \, \max(\mathbf{n} \cdot \mathbf{l}, 0) \, d\mathbf{l}.
+++++
+
+Note that the cosine term latexmath:[\max(\mathbf{n} \cdot \mathbf{l}, 0)] is part of the rendering equation rather than the BRDF itself.
 
 [NOTE]
 .Note
 ====
-See <<Pharr2016,Pharr et al. (2016), Chapter 5.6 "`Surface Reflection`">>, for an introduction to radiometry and the BRDF.
+See <<Pharr2018,Pharr et al. (2018), Chapter 5.6 "`Surface Reflection`">>, for an introduction to radiometry and the BRDF.
 ====
 
-The BRDF of the metallic-roughness material is a linear interpolation of a metallic BRDF and a dielectric BRDF. The BRDFs share the parameters for roughness and base color. The blending factor `metallic` describes the metalness of the material.
+The BRDF of the metallic-roughness material is a linear interpolation between a metallic BRDF and a dielectric BRDF, using _metalness_ as the interpolation factor. Both components share the material's _roughness_ and _base color_ parameters:
 
-[source,c]
+[source,python]
 ----
-material = mix(dielectric_brdf, metal_brdf, metallic)
-         = (1.0 - metallic) * dielectric_brdf + metallic * metal_brdf
+material_brdf = (
+    metallic_brdf * metalness + dielectric_brdf * (1 - metalness)
+)
 ----
 
 [NOTE]
 .Note
 ====
-Such a material model based on a linear interpolation of metallic and dielectric components was introduced by <<Burley2012,Burley (2012)>> and adopted by many renderers, resulting in a wide range of applications supporting it.
+Blending metallic and dielectric components via linear interpolation was introduced by <<Burley2012,Burley (2012)>> and adopted across many real-time renderers, giving the model broad industry support.
 
-Usually, a material is either metallic or dielectric. A texture provided for `metallic` with either `1.0` or `0.0` separates metallic from dielectric regions on the mesh. There are situations in which there is no clear separation. Because of anti-aliasing or mipmapping, a texel may contain a portion of metal and a portion of dielectric. Furthermore, a material composed of several semi-transparent layers may be represented as a blend between several single-layered materials (layering via parameter blending).
+In physical reality, a material is typically either a metal or a dielectric. When the _metalness_ parameter is backed by a texture, it acts as a mask separating metallic and dielectric regions on a surface. However, fractional _metalness_ values still occur in practice: for instance, when mipmapping or anti-aliasing blends adjacent texels at material boundaries, or when thin semi-transparent layers (such as dust or oxidation) over an underlying surface are represented as a mix of single-layered materials.
 ====
 
-The logical structure of the material is presented below, using an abstract notation that describes the material as a directed acyclic graph (DAG). The vertices correspond to the basic building blocks of the material model: BRDFs, mixing operators, input parameters, and constants. This is followed by an informative sample implementation as a set of equations and source code for the BRDFs and mixing operators.
+The logical structure of the material is presented below, using an abstract notation that describes the material as a directed acyclic graph (DAG). The graph nodes correspond to the basic building blocks of the material model: BRDFs, mixing operators, input parameters, and constants. This is followed by an informative sample implementation as a set of equations and source code for the BRDFs and mixing operators.
 
 [[material-structure]]
 == Material Structure
@@ -4013,55 +4032,86 @@ The logical structure of the material is presented below, using an abstract nota
 [[metals]]
 === Metals
 
-Metallic surfaces reflect most illumination; only a small portion of the light is absorbed by the material.
+Metallic surfaces reflect most illumination; only a small portion of the light is absorbed by the material, giving metals such as gold, copper, or aluminum their bright, tinted reflections.
 
 [NOTE]
 .Note
 ====
-See <<Pharr2016,Pharr et al. (2016), Chapter 8.2 "`Specular Reflection and Transmission`">>.
+See <<Pharr2018,Pharr et al. (2018), Chapter 8.2 "`Specular Reflection and Transmission`">>.
 ====
 
-This effect is described by the Fresnel term `conductor_fresnel` with the wavelength-dependent refractive index and extinction coefficient. To make parameterization simple, the metallic-roughness material combines the two quantities into a single, user-defined color value `baseColor` that defines the reflection color at normal incidence, also referred to as `f0`. The reflection color at grazing incidence is called `f90`. It is set to `1.0` because the grazing-angle reflectance for any material approaches pure white in the limit. The conductor Fresnel term modulates the contribution of a specular BRDF parameterized by the `roughness` parameter.
+The metallic BRDF models how light reflects off a metal surface by multiplying the geometry- and roughness-dependent specular BRDF by a wavelength- and angle-dependent scale factor. In physics, this scale factor is governed by the conductor Fresnel equations, which calculate how metals reflect and absorb different wavelengths of light.
 
-[source,c]
+To keep parameterization simple, the metallic-roughness material model replaces those complex optical properties with a single RGB color parameter called stem:[F_0], sourced directly from the material's _base color_. This parameter defines the reflection color at normal incidence, when light strikes and reflects directly along the microfacet normal (the half-vector). As the angle from the microfacet normal increases toward grazing incidence, the reflection smoothly increases toward pure white stem:[F_{90}] to match how surfaces act as near-perfect mirrors at extreme angles under this model.
+
+In the following formulation, the normal-incidence reflectance (`f0`) is sourced from `base_color` to compute the conductor `fresnel_reflectance`, which becomes the Fresnel reflectance `f` in `specular_brdf`:
+
+[source,python]
 ----
-metal_brdf =
-  conductor_fresnel(
-    f0 = baseColor,
-    bsdf = specular_brdf(
-      α = roughness ^ 2))
+fresnel_reflectance = (
+    fresnel(
+        f0=base_color
+    )
+)
+
+metallic_brdf = (
+    specular_brdf(
+        f=fresnel_reflectance
+    )
+)
 ----
+
+[NOTE]
+.Implementation Note
+====
+This metallic BRDF definition works well for smooth metals, but it artificially darkens very rough surfaces. See the <<microfacet-surfaces,Microfacet Surfaces>> section below for more details.
+====
 
 [[dielectrics]]
 === Dielectrics
 
-Unlike metals, dielectric materials transmit most of the incident illumination into the interior of the object, and the Fresnel term is parameterized only by the refractive index.
+Unlike metals, dielectric materials reflect only a small portion of light off the surface; most illumination enters the interior. Pure dielectrics such as glass, water, or air allow this transmitted light to pass straight through, whereas materials such as plastic or paint contain particles that absorb and scatter it, so part of it re-emerges as diffuse reflection that gives the surface its opaque color.
 
 [NOTE]
 .Note
 ====
-See <<Pharr2016,Pharr et al. (2016), Chapter 8.2 "`Specular Reflection and Transmission`">>.
+See <<Pharr2018,Pharr et al. (2018), Chapter 8.2 "`Specular Reflection and Transmission`">>.
 ====
 
-This makes dielectrics like glass, oil, water, or air transparent. Other dielectrics, like most plastic materials, are filled with particles that absorb or scatter most or all of the transmitted light, reducing the transparency and giving the surface its colorful appearance.
+The dielectric BRDF models how light interacts with a non-metallic surface by combining two components: a geometry- and roughness-dependent specular BRDF for surface reflection, and an albedo-dependent diffuse BRDF for transmitted light that scatters internally. In physics, the balance between surface reflection and transmission is governed by the dielectric Fresnel equations, which depend on the material's index of refraction.
 
-As a result, dielectric materials are modeled as a Fresnel-weighted combination of a specular BRDF, simulating the reflection at the surface, and a diffuse BRDF, simulating the transmitted portion of the light that is absorbed and scattered inside the object. The reflection roughness is given by the squared `roughness` of the material. The color of the diffuse BRDF comes from the `baseColor`. The amount of reflection compared to transmission is direction-dependent and is therefore determined by the Fresnel term. The index of refraction is set to a fixed value of `1.5`, a good compromise for most opaque dielectric materials.
+In the metallic-roughness material model, the diffuse albedo is sourced directly from the material's _base color_. To keep parameterization simple, the diffuse component is modeled as smooth (zero diffuse roughness) and the index of refraction is fixed at 1.5 -- a practical compromise for most opaque dielectrics -- which yields a colorless (achromatic) normal-incidence reflectance stem:[F_0] of 0.04. At normal incidence, when light strikes and reflects directly along the microfacet normal (the half-vector), surface reflection is subtle and the colored diffuse component dominates. As the angle from the microfacet normal increases toward grazing incidence, surface reflection smoothly increases toward pure white stem:[F_{90}] as the transmitted diffuse light decreases.
 
-[source,c]
+In the following formulation, the dielectric interface is modeled as a reflective specular `layer` placed over a diffuse `base`, with the normal-incidence reflectance (`f0`) derived from the index of refraction (`ior`):
+
+[source,python]
 ----
-dielectric_brdf =
-  fresnel_mix(
-    ior = 1.5,
-    base = diffuse_brdf(
-      color = baseColor),
-    layer = specular_brdf(
-      α = roughness ^ 2))
+ior = 1.5
+f0 = ((1 - ior) / (1 + ior)) ** 2
+
+dielectric_brdf = (
+    dielectric_layer(
+        f0=f0,
+        base=diffuse_brdf(
+            albedo=base_color
+        ),
+        layer=specular_brdf
+    )
+)
 ----
+
+Implementations can choose how to attenuate the `base` term -- for example, by using the complement of the Fresnel reflectance or by using directional albedo.
+
+[NOTE]
+.Implementation Note
+====
+In the dielectric formulation above, `specular_brdf` is passed as an operator rather than a value. Because the dielectric interface provides the normal-incidence reflectance `f0`, the layering operator evaluates the angle-dependent Fresnel reflectance internally and supplies it to `specular_brdf` while attenuating the underlying `diffuse_brdf` base layer.
+====
 
 [[microfacet-surfaces]]
 === Microfacet Surfaces
 
-The metal BRDF and the dielectric BRDF are based on a microfacet model.
+At microscopic scales, real-world surfaces are never perfectly flat. They exhibit tiny, irregular bumps and grooves that scatter incoming light in multiple directions. To model this behavior efficiently, both the metallic and dielectric BRDFs approximate the surface as a collection of microscopic, mirror-like planar elements -- known as _microfacets_ -- whose orientations follow a statistical distribution around the macroscopic surface normal.
 
 [NOTE]
 .Note
@@ -4069,297 +4119,398 @@ The metal BRDF and the dielectric BRDF are based on a microfacet model.
 The theory behind microfacet models was developed in early works by <<TorranceSparrow1967,Torrance and Sparrow (1967)>>, <<CookTorrance1982,Cook and Torrance (1982)>>, and others.
 ====
 
-A microfacet model describes the orientation of tiny facets (microfacets) on the surface as a statistical distribution. The distribution determines the orientation of the facets as a random perturbation around the normal direction of the surface. The perturbation strength depends on the `roughness` parameter and varies between `0.0` (smooth surface) and `1.0` (rough surface). A number of distribution functions have been proposed over the past decades.
+In the metallic-roughness material model, the spread of these microfacet orientations is controlled by the _roughness_ parameter, which ranges from zero (a perfectly smooth mirror-like surface) to one (a maximally rough surface). Several normal distribution functions have been proposed over the past decades to describe this statistical distribution.
 
-The Trowbridge-Reitz / GGX microfacet distribution describes the microsurface as being composed of perfectly specular, infinitesimal oblate ellipsoids, whose half-height in the normal direction is α times the radius in the tangent plane. α = 1 gives spheres, which results in uniform reflection in all directions. This reflection behavior corresponds to a rough surface. α = 0 gives a perfectly specular surface.
+To remain physically plausible, a microfacet model needs to satisfy two geometric constraints: area normalization, where the projected area of all microfacets onto the macroscopic plane equals the macroscopic surface area; and self-occlusion, where elevated microsurface peaks block both incoming light from reaching neighboring facets (shadowing) and reflected light from leaving the surface toward the viewer (masking). These constraints are enforced by the normal distribution function and the coupled masking-shadowing function (also known as the shadowing-masking or geometry function), respectively.
+
+To ensure a consistent visual appearance across different renderers, the metallic-roughness material model specifies the Trowbridge–Reitz normal distribution function (commonly known as GGX). The distribution is parameterized by a microfacet roughness value, stem:[\alpha], that controls the spread of microfacet orientations around the macroscopic surface normal.
+
+Geometrically, GGX models an isotropic microsurface as infinitesimal oblate ellipsoids whose cross-section in the tangent plane is circular (having equal semi-axes along all tangent directions) and whose half-height along the surface normal is stem:[\alpha] times that tangent radius:
+
+* When stem:[\alpha = 0], the ellipsoids flatten completely into the macroscopic plane, yielding a perfectly smooth mirror reflection.
+* When stem:[\alpha = 1], the ellipsoids become spheres, distributing microfacet normals uniformly across the upper hemisphere and producing a broad, rough specular highlight.
+
+The material model defines GGX's microfacet roughness as the square of the material's _roughness_ parameter:
+
+[latexmath]
+++++
+\alpha = \mathit{roughness}^2
+++++
+
+All subsequent equations that refer to microfacet roughness are expressed in terms of stem:[\alpha].
 
 [NOTE]
 .Note
 ====
-The Trowbridge-Reitz distribution was first described by <<TrowbridgeReitz1975,Trowbridge and Reitz (1975)>>. Later, <<Walter2007,Walter et al. (2007)>> independently developed the same distribution and called it "`GGX`". They showed that it is a better fit for measured data than the Beckmann distribution used by <<CookTorrance1982,Cook and Torrance (1982)>> due to its stronger tails.
+Originally derived from an ellipsoidal surface model by <<TrowbridgeReitz1975,Trowbridge and Reitz (1975)>> and later independently rediscovered for computer graphics as GGX by <<Walter2007,Walter et al. (2007)>>, this distribution assigns higher probability to microfacets tilted at large angles from the macroscopic surface normal than earlier models, such as the Beckmann distribution used by <<CookTorrance1982,Cook and Torrance (1982)>>.
+
+As demonstrated against measured rough glass transmission data by <<Walter2007,Walter et al. (2007)>>, and later confirmed on opaque BRDFs by <<Burley2012,Burley (2012)>>, this broader angular spread better approximates both sharp specular peaks and the wide, soft highlight halos observed on real-world rough materials.
+
+Squaring the material's _roughness_ parameter to obtain stem:[\alpha], as proposed by Burley (2012), compensates for the non-linear way human vision perceives highlight spread, producing a more visually uniform transition from smooth to rough.
 ====
 
-The mapping α = `roughness`^2^ results in more perceptually linear changes in the roughness.
+While the GGX normal distribution function describes the statistical proportion of microfacet orientations, it does not specify how those facets are spatially organized across the microsurface. Accounting for that spatial structure (the microfacet height profile) is the role of the geometric masking-shadowing function, which controls the resulting self-occlusion at grazing angles.
+
+Because the material model leaves certain details open to renderer performance and quality targets, implementations can choose among different masking-shadowing functions and optionally compensate for energy lost when light bounces multiple times between microfacets on very rough surfaces.
 
 [NOTE]
 .Note
 ====
-This mapping was suggested by <<Burley2012,Burley (2012)>>.
-====
+An extensive study of microsurface profiles and their corresponding masking-shadowing functions is provided by <<Heitz2014,Heitz (2014)>>, who identifies the formulation originally derived by <<Smith1967,Smith (1967)>> as the most accurate model for reflection from random height fields. The Smith model assumes that surface heights and normals are statistically uncorrelated across neighboring points, effectively treating the microsurface as a collection of random facets rather than a continuous surface. This model was analytically extended by <<Ross2005,Ross et al. (2005)>> to account for correlation between masking and shadowing due to microsurface height, and later generalized by Heitz (2014) to also capture correlation between incoming and outgoing directions.
 
-The distribution only describes the proportion of each normal on the microsurface. It does not describe how the normals are organized. For this, a microsurface profile is needed.
-
-[NOTE]
-.Note
-====
-The difference between distribution and profile is detailed by <<Heitz2014,Heitz (2014)>>, which also provides an extensive study of common microfacet profiles. Based on this work, we suggest using the Smith microsurface profile (originally developed by <<Smith1967,Smith (1967)>>) and its corresponding masking-shadowing function. Heitz describes the Smith profile as the most accurate model for reflection from random height fields. It assumes that height and normal between neighboring points are not correlated, implying a random set of microfacets instead of a continuous surface.
-
-Microfacet models often do not consider multiple scattering. The shadowing term suppresses light that intersects the microsurface a second time. <<Heitz2016,Heitz et al. (2016)>> extended the Smith-based microfacet models to include a multiple scattering component, which significantly improves the accuracy of the model's predictions. We suggest incorporating multiple scattering whenever possible, either by using the unbiased stochastic evaluation introduced by Heitz or by using one of the approximations presented later, for example, by <<KullaConty2017,Kulla and Conty (2017)>> or <<Turquin2019,Turquin (2019)>>.
+Because single-scattering masking-shadowing terms discard light blocked on its first bounce rather than tracking subsequent reflections, rough surfaces lose energy and appear artificially dark. <<Heitz2016,Heitz et al. (2016)>> extended Smith-based microfacet models to account for multiple scattering via unbiased stochastic evaluation, while efficient precomputed approximations have been introduced by <<KullaConty2017,Kulla and Conty (2017)>>, who add a reciprocal energy-compensating lobe, and <<Turquin2019,Turquin (2019)>>, who rescales the single-scattering lobe directly.
 ====
 
 [[complete-model]]
 === Complete Model
 
-The BRDFs and mixing operators used in the metallic-roughness material are summarized in the following figure.
+The BRDFs and mixing operators used in the metallic-roughness material model are summarized in the following figure.
 
 .BRDFs and Mixing Operators
 image::figures/pbr.svg[pdfwidth=4in,align=left]
 
-The glTF Specification is designed to allow applications to choose different lighting implementations based on their requirements. Some implementations focus on an accurate simulation of light transport while others choose to deliver real-time performance. Therefore, any implementation that adheres to the rules for mixing BRDFs is conformant to the glTF Specification.
+To be conformant with this Specification (see the preceding subsections for details), an implementation **MUST**:
 
-In a physically accurate light simulation, the BRDFs **MUST** follow some basic principles: the BRDF **MUST** be non-negative, reciprocal, and energy-conserving. This ensures that the visual output of the simulation is independent of the underlying rendering algorithm, if it is unbiased.
+* Mix the metallic and dielectric BRDFs linearly, using the material's _metalness_ as the interpolation factor.
+* Source the metallic normal-incidence reflectance and the dielectric diffuse albedo directly from the material's _base color_.
+* Model the dielectric diffuse component as smooth (zero diffuse roughness) and fix the dielectric index of refraction at 1.5.
+* Use the Trowbridge–Reitz (GGX) normal distribution function with microfacet roughness stem:[\alpha] equal to the material's _roughness_ squared.
 
-The unbiased light simulation with physically realistic BRDFs will be the ground truth for approximations in real-time renderers that are often biased but still give visually pleasing results.
+To avoid division by zero at zero _roughness_, implementations **MAY** clamp microfacet roughness to a positive lower bound no greater than 0.01, as needed for their arithmetic precision.
+
+Implementations **MAY** choose a dielectric diffuse attenuation method, select any masking-shadowing function, and compensate for multiple microfacet scattering.
+
+In radiometry and physically based rendering, a realistic BRDF satisfies three fundamental constraints:
+
+* **Non-negativity**: Reflected light is always zero or positive for any incoming or outgoing direction above the surface.
+* **Helmholtz reciprocity**: Light transport behaves symmetrically, meaning the BRDF value remains unchanged when the incoming light direction and outgoing view direction are swapped.
+* **Energy conservation**: For any incoming light direction, the total energy reflected across all outgoing directions above the surface never exceeds the incident energy (and equals it when the non-transmissive material's _base color_ is pure white, meaning the material absorbs no light; this property is known as energy preservation).
+
+Because exact analytical integration of microfacet models can be computationally expensive, real-time renderers often rely on approximations. When choosing BRDF formulations and approximations, implementations **SHOULD** satisfy these physical constraints. The sample implementation in <<implementation>> uses acceptable real-time approximations -- such as single-scattering masking-shadowing and diffuse attenuation by the complement of the Fresnel reflectance -- that relax strict energy conservation and preservation for performance.
+
+Renderers that conform to this Specification, strictly satisfy these physical constraints, and use unbiased light transport with multi-scattering microfacet evaluation can serve as the ground-truth reference for real-time implementations, which typically approximate complex light simulations but still produce visually plausible results.
 
 [[implementation]]
 == Sample Implementation (Informative)
 
+ifndef::revdate[]
+[NOTE]
+.Note
+====
+This section contains formulas that may not display correctly in all preview tools.
+View the full https://www.khronos.org/registry/glTF/specs/{version}/glTF-{version}.html#implementation[Sample Implementation Section].
+====
+endif::[]
+
 [[implementation-overview]]
 === Overview
 
-Often, renderers use approximations to solve the rendering equation, like the split-sum approximation for image-based lighting, or simplify the math to save instructions and reduce register pressure. However, there are many ways to achieve good approximations, depending on the platform.
+Real-time renderers approximate the rendering equation (for example, using the split-sum approximation for image-based lighting) or simplify math expressions to save instructions and reduce register pressure. Because optimal trade-offs depend on the target platform, many valid approximations exist.
 
-A sample implementation is available at https://github.com/KhronosGroup/glTF-Sample-Viewer/ and provides an example of a WebGL 2.0 implementation of a standard BRDF based on the glTF material parameters. To achieve high performance in real-time applications, this implementation uses several approximations and non-physical simplifications that break energy conservation and reciprocity.
-
-We use the following notation:
-
-* *V* is the normalized vector from the shading location to the eye
-* *L* is the normalized vector from the shading location to the light
-* *N* is the surface normal in the same space as the above values
-* *H* is the half vector, where *H* = normalize(*L* + *V*)
-
-[[specular-brdf]]
-=== Specular BRDF
-
-ifndef::revdate[]
 [NOTE]
 .Note
 ====
-This section contains formulas that may not display correctly in all preview tools.
-View the full https://www.khronos.org/registry/glTF/specs/{version}/glTF-{version}.html#specular-brdf[Specular BRDF Section].
-====
-endif::[]
-
-The specular reflection `specular_brdf(α)` is a microfacet BRDF
-
-[latexmath]
-++++
-\text{MicrofacetBRDF} = \frac{G D}{4 \, \left|N \cdot L \right| \, \left| N \cdot V \right|}
-++++
-
-with the Trowbridge-Reitz/GGX microfacet distribution
-
-[latexmath]
-++++
-D = \frac{\alpha^2 \, \chi^{+}(N \cdot H)}{\pi ((N \cdot H)^2 (\alpha^2 - 1) + 1)^2}
-++++
-
-and the height-correlated form of the Smith joint masking-shadowing function
-
-[latexmath]
-++++
-G = \frac{2 \, \left| N \cdot L \right| \, \left| N \cdot V \right| \, \chi^{+}(H \cdot L) \, \chi^{+}(H \cdot V)}{\left| N \cdot V \right| \, \sqrt{\alpha^2 + (1 - \alpha^2) (N \cdot L)^2} + \left| N \cdot L \right| \, \sqrt{\alpha^2 + (1 - \alpha^2) (N \cdot V)^2}}
-++++
-
-where latexmath:[\chi^{+}(x)] denotes the Heaviside function:
-
-[latexmath]
-++++
-\chi^{+}(x) =
-\begin{cases}
-1 & \text{if } x \gt 0 \\
-0 & \text{if } x \le 0 \\
-\end{cases}
-++++
-
-See <<Heitz2014,Heitz (2014)>> for a derivation of the formulas.
-
-Introducing the visibility function latexmath:[\nu]
-
-[latexmath]
-++++
-\nu = \frac{G}{4 \, \left| N \cdot L \right| \, \left| N \cdot V \right|}
-++++
-
-simplifies the original microfacet BRDF to
-
-[latexmath]
-++++
-\text{MicrofacetBRDF} = \nu D
-++++
-
-with
-
-[latexmath]
-++++
-\nu = \frac{\chi^{+}(H \cdot L) \, \chi^{+}(H \cdot V)}{2 \, (\left| N \cdot V \right| \, \sqrt{\alpha^2 + (1 - \alpha^2) (N \cdot L)^2} + \left| N \cdot L \right| \, \sqrt{\alpha^2 + (1 - \alpha^2) (N \cdot V)^2})}
-++++
-
-Thus, we have the function
-
-[source,c]
-----
-function specular_brdf(α) {
-  return Vis * D
-}
-----
-
-[NOTE]
-====
-A roughness of zero (α = 0) cannot be evaluated directly with this formulation. As α approaches zero, the GGX distribution latexmath:[D] collapses to a delta function, and the BRDF becomes singular, leading to divisions by zero or numerically unstable results. Implementations should therefore never use α = 0 in the equations above. Instead, α should be clamped to a small positive value, or the surface should be handled as an ideal specular (mirror) reflector using a separate code path.
-
+The glTF Sample Viewer, available at https://github.com/KhronosGroup/glTF-Sample-Viewer/, provides an example of a WebGL 2.0 implementation of a standard BRDF based on the glTF material parameters. To achieve high performance in real-time applications, this implementation uses several approximations and non-physical simplifications that break energy conservation and reciprocity.
 ====
 
-[[diffuse-brdf]]
-=== Diffuse BRDF
+This section provides example formulations for the abstract BRDF nodes (`diffuse_brdf`, `specular_brdf`) and mixing operators (`fresnel`, `dielectric_layer`) used in the definitions above.
 
-ifndef::revdate[]
+[[implementation-shared]]
+=== Shared Preamble
+
+All directional vectors are of unit length and defined in the same coordinate space oriented around the macroscopic surface normal:
+
+* stem:[\mathbf{n}]: The macroscopic surface normal.
+* stem:[\mathbf{v}]: The view direction, pointing from the shading point toward the observer (outgoing direction).
+* stem:[\mathbf{l}]: The light direction, pointing from the shading point toward the light source (incoming direction).
+* stem:[\mathbf{h}]: The half-vector midway between stem:[\mathbf{l}] and stem:[\mathbf{v}], representing the active microfacet normal:
++
+[latexmath]
+++++
+\mathbf{h} = \frac{\mathbf{l} + \mathbf{v}}{\|\mathbf{l} + \mathbf{v}\|}
+++++
+
+The BRDF is defined over the upper hemisphere where stem:[\mathbf{n} \cdot \mathbf{l} > 0] and stem:[\mathbf{n} \cdot \mathbf{v} > 0]; for all other directions, the BRDF evaluates to zero.
+
 [NOTE]
 .Note
 ====
-This section contains formulas that may not display correctly in all preview tools.
-View the full https://www.khronos.org/registry/glTF/specs/{version}/glTF-{version}.html#diffuse-brdf[Diffuse BRDF Section].
-====
-endif::[]
+The formulations defined in the subsequent sections use dot products of the directional vectors. Even though the vectors are of unit length, their dot products could be slightly above one or below zero due to floating-point precision limits, thus breaking certain mathematical assumptions. Additionally, some dot products appear in denominators; at grazing angles, values near zero would produce undefined or non-finite results.
 
-The diffuse reflection `diffuse_brdf(color)` is a Lambertian BRDF
+To address these issues, implementations usually:
+
+* guard against zero-length half-vectors when latexmath:[\mathbf{l} = -\mathbf{v}] (e.g., by applying a safe inverse square root when normalizing stem:[\mathbf{l} + \mathbf{v}]);
+* clamp stem:[\mathbf{n} \cdot \mathbf{l}], stem:[\mathbf{n} \cdot \mathbf{h}], and stem:[\mathbf{v} \cdot \mathbf{h}] to the stem:[[0, 1\]] range;
+* clamp stem:[\mathbf{n} \cdot \mathbf{v}] to the stem:[[\epsilon, 1\]] range, where stem:[\epsilon] is a small positive implementation-dependent constant, such as latexmath:[10^{-4}].
+
+These safeguards prevent non-finite results and enable branchless GPU shader execution. Allowing stem:[\mathbf{n} \cdot \mathbf{l}] to reach zero lets the rendering equation's cosine factor naturally zero out light directions below the surface and smoothly fade light at grazing angles without a positive bias.
+
+When the view direction lies at or below the shading surface, clamping stem:[\mathbf{n} \cdot \mathbf{v}] to stem:[\epsilon] evaluates the BRDF as if the view were at a grazing angle rather than zeroing it out. Because grazing angles increase the Fresnel reflectance and reduce the denominator, this can still yield a bright specular response. This behavior is generally desirable: back-facing geometry is handled by geometric culling, ray intersection checks, or -- for double-sided surfaces -- by flipping the surface normal toward the viewer, so negative stem:[\mathbf{n} \cdot \mathbf{v}] values typically arise only from perturbed shading normals (e.g., caused by normal textures) near silhouettes. Treating those cases as grazing angles, either by clamping to stem:[\epsilon] or by using stem:[|\mathbf{n} \cdot \mathbf{v}| + \epsilon], avoids dark silhouette artifacts.
+====
+
+Pseudocode snippets in the following sections use these definitions:
+
+[source,python]
+----
+# Safe half-vector normalization
+l_plus_v = l + v
+h = l_plus_v / sqrt(max(dot(l_plus_v, l_plus_v), 1e-12))
+
+n_dot_l = min(max(dot(n, l), 0.0), 1.0)
+n_dot_h = min(max(dot(n, h), 0.0), 1.0)
+v_dot_h = min(max(dot(v, h), 0.0), 1.0)
+
+n_dot_v = min(max(dot(n, v), 0.0001), 1.0)
+
+# Derived microfacet roughness
+ALPHA_MIN = 0.0001
+alpha = max(roughness * roughness, ALPHA_MIN)
+
+PI = 3.141592653589793
+----
+
+[[implementation-brdf-components]]
+=== BRDF Lobes
+
+[[implementation-diffuse]]
+==== Diffuse BRDF
+
+The diffuse BRDF models light scattered uniformly across the hemisphere, independent of the incoming and outgoing directions. Because the diffuse layer is smooth, the diffuse BRDF is the Lambertian term
 
 [latexmath]
 ++++
-\text{LambertianBRDF} = \frac{1}{\pi}
+f_{\text{diffuse}} = \frac{\mathit{albedo}}{\pi},
 ++++
 
-multiplied by the `color`.
+where:
 
-[source,c]
+* latexmath:[\mathit{albedo} \in [0, 1\]] is the diffuse reflectance of the surface (per color channel);
+* latexmath:[\frac{1}{\pi}] is the hemisphere normalization factor.
+
+Or in pseudocode:
+
+[source,python]
 ----
-function diffuse_brdf(color) {
-  return (1/pi) * color
-}
+def diffuse_brdf(albedo):
+    return albedo / PI
 ----
 
-[[fresnel]]
-=== Fresnel
-
-ifndef::revdate[]
 [NOTE]
-.Note
+.Implementation Note
 ====
-This section contains formulas that may not display correctly in all preview tools.
-View the full https://www.khronos.org/registry/glTF/specs/{version}/glTF-{version}.html#fresnel[Fresnel Section].
-====
-endif::[]
+Because the integral of the cosine foreshortening term latexmath:[\mathbf{n} \cdot \mathbf{l}] over the upper hemisphere equals latexmath:[\pi], dividing by latexmath:[\pi] ensures that the total reflected light equals latexmath:[\mathit{albedo}].
 
-An inexpensive approximation for the Fresnel term that can be used for conductors and dielectrics was developed by <<Schlick1994,Schlick (1994)>>:
+If an implementation uses a diffuse BRDF with a dedicated roughness parameter, such as the energy-preserving Oren–Nayar model of <<Portsmouth2025,Portsmouth et al. (2025)>>, setting that parameter to zero typically makes the diffuse BRDF equivalent to the Lambertian term.
+====
+
+[[implementation-specular]]
+==== Specular BRDF
+
+The specular BRDF models mirror-like reflection from a rough surface using a microfacet model (see <<microfacet-surfaces,Microfacet Surfaces>>):
 
 [latexmath]
 ++++
-F = f_0 + (1 - f_0) (1 - \left| V \cdot H \right| )^5
+f_{\text{specular}} = \frac{F \, G_2 \, D}{4 (\mathbf{n} \cdot \mathbf{l}) (\mathbf{n} \cdot \mathbf{v})},
 ++++
 
-The conductor Fresnel `conductor_fresnel(f0, bsdf)` applies a view-dependent tint to a BSDF:
+where:
 
-[source,c]
+* latexmath:[F] is the Fresnel reflectance provided externally;
+* latexmath:[G_2] is the bidirectional geometric masking-shadowing function;
+* latexmath:[D] is the normal distribution function.
+
+[NOTE]
+.Implementation Note
+====
+Since the BRDF is defined only for the upper hemisphere, this formulation does not use two-sided generalizations, such as absolute values or Heaviside terms, found in the general literature.
+====
+
+The material model defined in this Specification uses the isotropic GGX (Trowbridge–Reitz) normal distribution function:
+
+[latexmath]
+++++
+D = \frac{\alpha^2}{\pi \big( (\mathbf{n} \cdot \mathbf{h})^2 (\alpha^2 - 1) + 1 \big)^2},
+++++
+
+where latexmath:[\alpha] is the squared surface roughness.
+
+[NOTE]
+.Implementation Note
+====
+When latexmath:[\alpha = 0] (a perfectly smooth mirror surface), the GGX distribution becomes a Dirac delta distribution. To prevent numerical instabilities, implementations typically clamp latexmath:[\alpha] to a small positive epsilon, such as latexmath:[10^{-4}] in single precision, or handle that case as an ideal (non-microfacet) mirror reflection using a separate code path.
+
+In single-precision floating-point arithmetic, the denominator term latexmath:[(\alpha^2 - 1)] evaluates to latexmath:[-1] at latexmath:[\alpha = 10^{-4}] and causes division by zero when latexmath:[\mathbf{n} \cdot \mathbf{h} = 1]. To avoid this, implementations can rearrange the denominator into the algebraically equivalent form latexmath:[\pi\big(1 - (\mathbf{n} \cdot \mathbf{h})^2 + (\mathbf{n} \cdot \mathbf{h})^2 \alpha^2\big)^2], evaluating latexmath:[1 - (\mathbf{n} \cdot \mathbf{h})^2] before adding the latexmath:[\alpha^2] term.
+
+Relaxed-precision (half-precision) pipelines have three additional issues:
+
+* latexmath:[1 - (\mathbf{n} \cdot \mathbf{h})^2] loses precision near latexmath:[\mathbf{n} \cdot \mathbf{h} = 1];
+* half-precision numbers cannot represent small values accurately below roughly latexmath:[6.1 \times 10^{-5}] (and round to zero below roughly latexmath:[5.96 \times 10^{-8}]), causing latexmath:[\alpha^2] (at latexmath:[\alpha = 10^{-4}]) or the squared denominator term (even with a larger minimum latexmath:[\alpha]) to become zero when latexmath:[\mathbf{n}] and latexmath:[\mathbf{h}] align;
+* half-precision numbers cannot exceed latexmath:[65504], so squaring after the division can exceed the maximum representable value when latexmath:[\alpha] is small and latexmath:[\mathbf{n}] aligns with latexmath:[\mathbf{h}].
+
+Half-precision implementations therefore either evaluate the GGX distribution in single precision or stay in half precision and do all of the following: use a larger minimum latexmath:[\alpha] (such as latexmath:[2 \times 10^{-3}], or latexmath:[8 \times 10^{-3}] when subnormal values are flushed to zero); substitute latexmath:[\Vert\mathbf{n} \times \mathbf{h}\Vert^2] for latexmath:[1 - (\mathbf{n} \cdot \mathbf{h})^2]; and clamp the quotient before squaring:
+
+[latexmath]
+++++
+D = k \cdot \left(\frac{k}{\pi}\right), \quad k = \min\!\left(\frac{\alpha}{\Vert\mathbf{n} \times \mathbf{h}\Vert^2 + (\mathbf{n} \cdot \mathbf{h})^2 \alpha^2},\; 453.5\right).
+++++
+====
+
+While the choice of latexmath:[G_2] is implementation-dependent, this sample formulation uses the height-correlated Smith masking-shadowing function:
+
+[latexmath]
+++++
+G_2 = \frac{1}{1 + \Lambda(\mathbf{l}) + \Lambda(\mathbf{v})},
+++++
+
+where latexmath:[\Lambda(\mathbf{w})] is the GGX slope-space auxiliary function:
+
+[latexmath]
+++++
+\Lambda(\mathbf{w}) = \frac{-1 + \sqrt{1 + \frac{\alpha^2 \left(1 - (\mathbf{n} \cdot \mathbf{w})^2\right)}{(\mathbf{n} \cdot \mathbf{w})^2}}}{2}.
+++++
+
+Thus, the complete latexmath:[G_2] is:
+
+[latexmath]
+++++
+G_2 = \frac{2 \, (\mathbf{n} \cdot \mathbf{l}) \, (\mathbf{n} \cdot \mathbf{v})}{(\mathbf{n} \cdot \mathbf{v}) \, \sqrt{\alpha^2 + (1 - \alpha^2) \, (\mathbf{n} \cdot \mathbf{l})^2} + (\mathbf{n} \cdot \mathbf{l}) \, \sqrt{\alpha^2 + (1 - \alpha^2) \, (\mathbf{n} \cdot \mathbf{v})^2}}.
+++++
+
+The denominator latexmath:[4 (\mathbf{n} \cdot \mathbf{l}) (\mathbf{n} \cdot \mathbf{v})] can be combined with latexmath:[G_2] by introducing a visibility function:
+
+[latexmath]
+++++
+\begin{align*}
+V &= \frac{G_2}{4 (\mathbf{n} \cdot \mathbf{l}) (\mathbf{n} \cdot \mathbf{v})} \\
+  &= \frac{1}{2 \bigg( (\mathbf{n} \cdot \mathbf{v}) \, \sqrt{\alpha^2 + (1 - \alpha^2) \, (\mathbf{n} \cdot \mathbf{l})^2} + (\mathbf{n} \cdot \mathbf{l}) \, \sqrt{\alpha^2 + (1 - \alpha^2) \, (\mathbf{n} \cdot \mathbf{v})^2} \bigg)},
+\end{align*}
+++++
+
+so the specular BRDF simplifies to:
+
+[latexmath]
+++++
+f_{\text{specular}} = F \, V \, D.
+++++
+
+Or in pseudocode, assuming that `distribution_ggx` and `visibility_smith_ggx` are latexmath:[D] and latexmath:[V], respectively, as defined above:
+
+[source,python]
 ----
-function conductor_fresnel(f0, bsdf) {
-  return bsdf * (f0 + (1 - f0) * (1 - abs(VdotH))^5)
-}
+def specular_brdf(f):
+    d = distribution_ggx(alpha, n_dot_h)
+    vis = visibility_smith_ggx(alpha, n_dot_l, n_dot_v)
+    return f * vis * d
 ----
 
-For the dielectric BRDF, a diffuse component `base` and a specular component `layer` are combined via `fresnel_mix(ior, base, layer)`. The `f0` color is now derived from the index of refraction `ior`.
+[NOTE]
+.Implementation Note
+====
+Using the combined visibility term latexmath:[V] algebraically cancels the explicit latexmath:[(\mathbf{n} \cdot \mathbf{l}) (\mathbf{n} \cdot \mathbf{v})] factors in the denominator. This eliminates the direct division by latexmath:[\mathbf{n} \cdot \mathbf{l}], allowing latexmath:[\mathbf{n} \cdot \mathbf{l} = 0] at light horizons without producing non-finite values. This assumes that latexmath:[\mathbf{n} \cdot \mathbf{v}] and latexmath:[\alpha] remain strictly positive.
+====
 
-[source,c]
+Resource-limited implementations can use a fast approximation of the visibility function:
+
+[latexmath]
+++++
+V \approx \frac{0.5}{(1 - \alpha)(2(\mathbf{n} \cdot \mathbf{l})(\mathbf{n} \cdot \mathbf{v})) + \alpha(\mathbf{n} \cdot \mathbf{l} + \mathbf{n} \cdot \mathbf{v})}.
+++++
+
+[NOTE]
+.Implementation Note
+====
+This approximation, proposed by <<Hammon2017,Hammon (2017)>>, avoids square-root operations in the exact visibility function by replacing them with a linear interpolation between latexmath:[2(\mathbf{n} \cdot \mathbf{l})(\mathbf{n} \cdot \mathbf{v})] and latexmath:[(\mathbf{n} \cdot \mathbf{l} + \mathbf{n} \cdot \mathbf{v})]. The visual difference is usually minimal.
+====
+
+[[implementation-fresnel-and-mixing]]
+=== Fresnel and Mixing Operators
+
+[[implementation-fresnel]]
+==== Fresnel Reflectance
+
+The Fresnel reflectance describes the fraction of light reflected from a smooth interface as a function of the viewing angle and the material's normal-incidence reflectance. An inexpensive approximation for the Fresnel reflectance that can be used for conductors and dielectrics was developed by <<Schlick1994,Schlick (1994)>>:
+
+[latexmath]
+++++
+F = F_0 + (1 - F_0) \left( 1 - (\mathbf{v} \cdot \mathbf{h}) \right)^5,
+++++
+
+where:
+
+* latexmath:[F_0] is the specular reflectance at normal incidence (provided by the calling formulation, either as an RGB color for conductors or a scalar reflectance for dielectrics);
+* latexmath:[1] denotes either the scalar value latexmath:[1] or the all-ones RGB triplet latexmath:[\langle 1, 1, 1 \rangle], matching the dimensionality of latexmath:[F_0].
+
+A fifth power is typically evaluated with three multiplications rather than a generic power function, to avoid expensive exponential and logarithmic operations as well as potential zero-base edge cases:
+
+[source,python]
 ----
-function fresnel_mix(ior, base, layer) {
-  f0 = ((1-ior)/(1+ior))^2
-  fr = f0 + (1 - f0)*(1 - abs(VdotH))^5
-  return mix(base, layer, fr)
-}
+def pow5(x):
+    x2 = x * x
+    return x2 * x2 * x
+
+def fresnel(f0):
+    return f0 + (1 - f0) * pow5(1 - v_dot_h)
 ----
 
-[[metal-brdf-and-dielectric-brdf]]
-=== Metal BRDF and Dielectric BRDF
+[NOTE]
+.Implementation Note
+====
+Implementations that use the Schlick–Lazányi conductor Fresnel model by <<LazanyiSzirmayKalos2005,Lazányi and Szirmay-Kalos (2005)>> can reproduce this model's standard Schlick behavior by setting latexmath:[F_{82} = F_0 + (1 - F_0)\left(1 - \frac{1}{7}\right)^5] in the absolute reflectance parameterization of <<Hoffman2019,Hoffman (2019)>>, or by setting the latexmath:[F_{82}]-tint to white in the tint parameterization of <<Kutz2021,Kutz et al. (2021)>>.
+====
 
-Now that we have an implementation for all the functions used in the glTF metallic-roughness material model, we are able to connect the functions according to the graph shown in Section <<complete-model,"`Complete Model`">>. By replacing the mixing functions (`fresnel_mix` and `conductor_fresnel`) with their implementations, we arrive at the following BRDFs for the metal and the dielectric components:
+[[implementation-dielectric-layering]]
+==== Dielectric Layering
 
-[source,c]
+For dielectric materials, the surface response is modeled as a specular interface layered over a diffuse base. Light that is not reflected at the interface enters the diffuse layer. Given the normal-incidence reflectance latexmath:[F_0], the base (diffuse) BRDF latexmath:[f_{\text{base}}], and a parameterized specular BRDF operator latexmath:[f_{\text{layer}}(F)], the combined response is:
+
+[latexmath]
+++++
+f_{\text{layering}} = (1 - F) \, f_{\text{base}} + f_{\text{layer}}(F),
+++++
+
+where latexmath:[F = \operatorname{fresnel}(F_0)] is the angle-dependent Fresnel reflectance evaluated for latexmath:[F_0].
+
+Or in pseudocode:
+
+[source,python]
 ----
-metal_brdf = specular_brdf(roughness^2) * (baseColor.rgb + (1 - baseColor.rgb) * (1 - abs(VdotH))^5)
-dielectric_brdf = mix(diffuse_brdf(baseColor.rgb), specular_brdf(roughness^2), 0.04 + (1 - 0.04) * (1 - abs(VdotH))^5)
-----
-
-Note that the dielectric index of refraction `ior = 1.5` corresponds to `f0 = 0.04`.
-
-Metal and dielectric are mixed according to the metalness:
-
-[source,c]
-----
-material = mix(dielectric_brdf, metal_brdf, metallic)
-----
-
-The full code is given below:
-
-[source,c]
-----
-fresnel_w = (1 - abs(VdotH))^5
-
-diffuse_brdf = (1 / π) * baseColor.rgb
-specular_brdf = D(roughness^2) * G(roughness^2) / (4 * abs(VdotN) * abs(LdotN))
-
-dielectric_f0 = 0.04
-dielectric_fresnel = dielectric_f0 + (1 - dielectric_f0) * fresnel_w
-dielectric_brdf = mix(diffuse_brdf, specular_brdf, dielectric_fresnel)
-
-metal_fresnel = baseColor.rgb + (1 - baseColor.rgb) * fresnel_w
-metal_brdf = metal_fresnel * specular_brdf
-
-material = mix(dielectric_brdf, metal_brdf, metallic)
+def dielectric_layer(f0, base, layer):
+    f = fresnel(f0)
+    return (1 - f) * base + layer(f)
 ----
 
-[[discussion]]
-=== Discussion
+[NOTE]
+.Implementation Note
+====
+This formulation approximates diffuse attenuation by using the half-vector angle rather than the macroscopic view and light angles, and by omitting internal reflection when light exits the base layer. While evaluating Fresnel reflectance at the view and light directions is a common alternative, <<Burley2012,Burley (2012)>> points out that it results in significant darkening at grazing angles, which is not observed in the MERL 100 BRDF dataset of <<Matusik2003,Matusik et al. (2003)>>.
 
-[[masking-shadowing-term-and-multiple-scattering]]
-==== Masking-Shadowing Term and Multiple Scattering
+Because this simplified weighting does not account for full hemispherical energy exchange between layers, it is neither strictly energy-conserving nor energy-preserving:
 
-The model for specular reflection can be improved in several ways. <<Heitz2014,Heitz (2014)>> notes that a more accurate form of the masking-shadowing function takes the correlation between masking and shadowing due to the height of the microsurface into account. This correlation is accounted for in the height-correlated masking and shadowing function. Another improvement in accuracy can be achieved by modeling multiple scattering; see Section <<microfacet-surfaces,Microfacet Surfaces>>.
+* **Energy gain (lack of conservation)**: Weighting the diffuse term pointwise by latexmath:[1 - F] does not subtract the total hemispherically integrated reflectance (directional albedo) of the specular lobe. At grazing view angles on smooth dielectrics, the specular lobe reflects a large fraction of incident energy while latexmath:[1 - F] remains close to one across most of the hemisphere, allowing total reflected energy to exceed one.
+* **Energy loss (lack of preservation)**: Omitting multiple-bounce scattering causes energy loss on rough surfaces, both within rough microfacet surfaces and between the specular layer and the diffuse base.
 
-[[schlicks-fresnel-approximation]]
-==== Schlick's Fresnel Approximation
+Implementations that require strict energy conservation and preservation can instead couple the specular and diffuse layers using precomputed directional albedo tables, as proposed by <<KullaConty2017,Kulla and Conty (2017)>>.
+====
 
-Although Schlick's Fresnel is a good approximation for a wide range of metallic and dielectric materials, there are a couple of reasons to use a more sophisticated solution for the Fresnel term.
-
-Metals often exhibit a "`dip`" in reflectance near grazing angles, which is not present in the Schlick Fresnel. <<LazanyiSzirmayKalos2005,Lazányi and Szirmay-Kalos (2005)>> extend the Schlick Fresnel with an error term to account for it. <<Hoffman2019,Hoffman (2019)>> improves the parameterization of this term by introducing an artist-friendly `f82` color, the color at an angle of about 82°. An additional color parameter for metals was also introduced by <<Gulbrandsen2014,Gulbrandsen (2014)>>. Gulbrandsen calls it "`edge tint`" and uses it in the full Fresnel equations instead of Schlick's approximation. Even though the full Fresnel equations should give a more accurate result, Hoffman shows that this approach is worse than Schlick's approximation in the context of RGB renderers. As we target RGB renderers and do not provide an additional color parameter for metals in glTF, we suggest using the original Schlick Fresnel for metals.
-
-The index of refraction of most dielectrics is approximately 1.5. For that reason, the dielectric Fresnel term uses a fixed `f0 = 0.04`. The Schlick Fresnel approximates the full Fresnel equations well for an index of refraction in the range [1.2, 2.2]. The main reasons for a material to fall outside this range are transparency and nested objects. If a transparent object overlaps another transparent object and both have the same (or similar) index of refraction, the resulting ratio at the boundary is 1 (or close to 1). According to the full Fresnel equations, there is no (or almost no) reflection in this case. The reflection intensity computed from the Schlick Fresnel approximation will be too high. Implementations that care about accuracy in the case of nested dielectrics are encouraged to use the full Fresnel equations for dielectrics. For metals, Schlick's approximation is still a good choice.
-
-[[coupling-diffuse-and-specular-reflection]]
-==== Coupling Diffuse and Specular Reflection
-
-While the coupling of diffuse and specular components in `fresnel_mix` as proposed in this section is simple and cheap to compute, it is not very accurate and breaks a fundamental property that a physically based BRDF must fulfill -- energy conservation. Energy conservation means that a BRDF must not reflect more light than it receives. Several fixes have been proposed, each with its own trade-offs regarding performance and quality.
-
-<<Burley2012,Burley (2012)>> notes that a common approach calculates the diffuse Fresnel factor by evaluating the Fresnel term twice with the view and light directions instead of the half vector: `(1-F(NdotL)) * (1-F(NdotV))`. While this is energy-conserving, Burley points out that this weighting results in significant darkening at grazing angles, an effect not observed in the MERL 100 BRDF dataset. Burley proposes some changes to the diffuse BRDF to make it better predict the measurements, but even the fixed version is still not energy-conserving mathematically.
-
-More recently, <<Jakob2014,Jakob et al. (2014)>> developed a generic framework for computing BSDFs of layered materials, including multiple scattering within layers. Among much more complicated scenarios, it also solves the special case of coupling diffuse and specular components, but it is too heavy for textured materials, even in offline rendering.
-
-<<KullaConty2017,Kulla and Conty (2017)>> found a solution tailored to the special case of coupling diffuse and specular components, which is easy to compute. It requires the directional albedo of the Fresnel-weighted specular BRDF to be precomputed and tabulated, but they found that the function is smooth, and a low-resolution 3D texture (16^3^ texels) is sufficient. Their coupled diffuse-specular model is not only energy-__con__serving, but also energy-__pre__serving, meaning that if neither the specular nor the diffuse component absorbs any energy, all energy is reflected.
-
-[[references]]
+[[implementation-references]]
 == References
 
-* [[Burley2012]] https://disneyanimation.com/publications/physically-based-shading-at-disney/[Burley, B. (2012): Physically-Based Shading at Disney.]
-* [[CookTorrance1982]] https://graphics.pixar.com/library/ReflectanceModel/paper.pdf[Cook, R. L., and K. E. Torrance (1982): A Reflectance Model for Computer Graphics. ACM Transactions on Graphics 1 (1), 7-24.]
-* [[Gulbrandsen2014]] http://jcgt.org/published/0003/04/03/paper-lowres.pdf[Gulbrandsen, O. (2014): Artist Friendly Metallic Fresnel]
-* [[Heitz2014]] http://jcgt.org/published/0003/02/03/paper.pdf[Heitz, E. (2014): Understanding the Masking-Shadowing Function in Microfacet-Based BRDFs]
-* [[Heitz2016]] https://eheitzresearch.wordpress.com/240-2/[Heitz, E., J. Hanika, E. d'Eon, and C. Dachsbacher (2016): Multiple-Scattering Microfacet BSDFs with the Smith Model]
-* [[Hoffman2019]] https://renderwonk.com/publications/mam2019/[Naty Hoffman (2019): Fresnel Equations Considered Harmful]
-* [[Jakob2014]] https://research.cs.cornell.edu/layered-sg14/[Jakob, W., E. d'Eon, O. Jakob, S. Marschner (2014): A Comprehensive Framework for Rendering Layered Materials]
-* [[KullaConty2017]] https://blog.selfshadow.com/publications/s2017-shading-course/imageworks/s2017_pbs_imageworks_slides_v2.pdf[Kulla, C., and A. Conty (2017): Revisiting Physically Based Shading at Imageworks]
-* [[LazanyiSzirmayKalos2005]] http://wscg.zcu.cz/WSCG2005/Papers_2005/Short/H29-full.pdf[Lazanyi, I. and L. Szirmay-Kalos (2005): Fresnel term approximations for metals]
-* [[Pharr2016]] https://www.pbr-book.org/[Pharr, M., W. Jakob, and G. Humphreys (2016): Physically Based Rendering: From Theory To Implementation, 3rd edition.]
-* [[Schlick1994]] https://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.50.2297&rep=rep1&type=pdf[Schlick, C. (1994): An Inexpensive BRDF Model for Physically-based Rendering. Computer Graphics Forum 13, 233-246.]
-* [[Smith1967]] https://ieeexplore.ieee.org/document/1138991[Smith, B. (1967): Geometrical shadowing of a random rough surface. IEEE Transactions on Antennas and Propagation 15 (5), 668-671.]
-* [[TorranceSparrow1967]] https://www.graphics.cornell.edu/~westin/pubs/TorranceSparrowJOSA1967.pdf[Torrance, K. E., E. M. Sparrow (1967): Theory for Off-Specular Reflection From Roughened Surfaces. Journal of the Optical Society of America 57 (9), 1105-1114.]
-* [[TrowbridgeReitz1975]] https://www.osapublishing.org/josa/abstract.cfm?uri=josa-65-5-531[Trowbridge, T., and K. P. Reitz (1975): Average irregularity representation of a rough surface for ray reflection. Journal of the Optical Society of America 65 (5), 531-536.]
-* [[Turquin2019]] https://blog.selfshadow.com/publications/turquin/ms_comp_final.pdf[Turquin E. (2019): Practical multiple scattering compensation for microfacet models]
-* [[Walter2007]] https://www.cs.cornell.edu/~srm/publications/EGSR07-btdf.html[Walter, B., S. Marschner, H. Li, and K. Torrance (2007): Microfacet models for refraction through rough surfaces.]
+* [[Burley2012]] Burley, B. (2012): https://disneyanimation.com/publications/physically-based-shading-at-disney/[Physically Based Shading at Disney]. _ACM SIGGRAPH 2012 Course: Practical Physically Based Shading in Film and Game Production_.
+* [[CookTorrance1982]] Cook, R. L., and K. E. Torrance (1982): https://doi.org/10.1145/357290.357293[A Reflectance Model for Computer Graphics]. _ACM Transactions on Graphics_, 1(1), 7–24 (https://research.pixar.com/docs/1982.SiggraphPapers.CT.pdf[author copy]).
+* [[Hammon2017]] Hammon, E., Jr. (2017): https://gdcvault.com/play/1024478/PBR-Diffuse-Lighting-for-GGX[PBR Diffuse Lighting for GGX+Smith Microsurfaces]. _Game Developers Conference (GDC) 2017_.
+* [[Heitz2014]] Heitz, E. (2014): https://jcgt.org/published/0003/02/03/[Understanding the Masking-Shadowing Function in Microfacet-Based BRDFs]. _Journal of Computer Graphics Techniques (JCGT)_, 3(2), 48–107.
+* [[Heitz2016]] Heitz, E., J. Hanika, E. d'Eon, and C. Dachsbacher (2016): https://doi.org/10.1145/2897824.2925943[Multiple-Scattering Microfacet BSDFs with the Smith Model]. _ACM Transactions on Graphics_, 35(4), 58:1–58:14 (https://eheitzresearch.wordpress.com/240-2/[author copy]).
+* [[Hoffman2019]] Hoffman, N. (2019): https://doi.org/10.2312/mam.20191305[Fresnel Equations Considered Harmful]. _Eurographics Workshop on Material Appearance Modeling_, 7–11 (https://renderwonk.com/publications/mam2019/[author copy]).
+* [[KullaConty2017]] Kulla, C., and A. Conty (2017): https://blog.selfshadow.com/publications/s2017-shading-course/imageworks/s2017_pbs_imageworks_slides_v2.pdf[Revisiting Physically Based Shading at Imageworks]. _ACM SIGGRAPH 2017 Course: Physically Based Shading in Theory and Practice_.
+* [[Kutz2021]] Kutz, P., M. Hašan, and P. Edmondson (2021): https://experienceleague.adobe.com/en/docs/substance-3d/general-knowledge/asm/asm-technical-documentation[Novel Aspects of the Adobe Standard Material]. Adobe White Paper.
+* [[LazanyiSzirmayKalos2005]] Lazányi, I., and L. Szirmay-Kalos (2005): https://hdl.handle.net/11025/11214[Fresnel Term Approximations for Metals]. _WSCG 2005: The 13th International Conference in Central Europe on Computer Graphics, Visualization and Computer Vision in co-operation with EUROGRAPHICS_, 77–80.
+* [[Matusik2003]] Matusik, W., H. Pfister, M. Brand, and L. McMillan (2003): https://doi.org/10.1145/882262.882343[A Data-Driven Reflectance Model]. _ACM Transactions on Graphics_, 22(3), 759–769.
+* [[Pharr2018]] Pharr, M., W. Jakob, and G. Humphreys (2018): https://www.pbr-book.org/3ed-2018/[Physically Based Rendering: From Theory to Implementation], 3rd ed., online edition.
+* [[Portsmouth2025]] Portsmouth, J., P. Kutz, and S. Hill (2025): https://jcgt.org/published/0014/01/06/[EON: A Practical Energy-Preserving Rough Diffuse BRDF]. _Journal of Computer Graphics Techniques (JCGT)_, 14(1), 116–139b.
+* [[Ross2005]] Ross, V., D. Dion, and G. Potvin (2005): https://doi.org/10.1364/JOSAA.22.002442[Detailed Analytical Approach to the Gaussian Surface Bidirectional Reflectance Distribution Function Specular Component Applied to the Sea Surface]. _Journal of the Optical Society of America A_, 22(11), 2442–2453.
+* [[Schlick1994]] Schlick, C. (1994): https://doi.org/10.1111/1467-8659.1330233[An Inexpensive BRDF Model for Physically-Based Rendering]. _Computer Graphics Forum_, 13(3), 233–246.
+* [[Smith1967]] Smith, B. G. (1967): https://doi.org/10.1109/TAP.1967.1138991[Geometrical Shadowing of a Random Rough Surface]. _IEEE Transactions on Antennas and Propagation_, 15(5), 668–671.
+* [[TorranceSparrow1967]] Torrance, K. E., and E. M. Sparrow (1967): https://doi.org/10.1364/JOSA.57.001105[Theory for Off-Specular Reflection From Roughened Surfaces]. _Journal of the Optical Society of America_, 57(9), 1105–1114.
+* [[TrowbridgeReitz1975]] Trowbridge, T. S., and K. P. Reitz (1975): https://doi.org/10.1364/JOSA.65.000531[Average Irregularity Representation of a Rough Surface for Ray Reflection]. _Journal of the Optical Society of America_, 65(5), 531–536.
+* [[Turquin2019]] Turquin, E. (2019): https://blog.selfshadow.com/publications/turquin/ms_comp_final.pdf[Practical Multiple Scattering Compensation for Microfacet Models]. Industrial Light & Magic Technical Report.
+* [[Walter2007]] Walter, B., S. R. Marschner, H. Li, and K. E. Torrance (2007): https://doi.org/10.2312/EGWR/EGSR07/195-206[Microfacet Models for Refraction through Rough Surfaces]. _Proceedings of the 18th Eurographics Conference on Rendering Techniques (EGSR '07)_, 195–206 (https://www.cs.cornell.edu/~srm/publications/EGSR07-btdf.html[author copy]).
