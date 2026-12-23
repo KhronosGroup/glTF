@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EXT_mesh_polygon glTF Mesh Polygon Extension",
+  "type": "object",
+  "description": "Data defining a polygon primitive.",
+  "allOf": [
+    {
+      "$ref": "glTFProperty.schema.json"
+    }
+  ],
+  "properties": {
+    "count": {
+      "type": "integer",
+      "description": "Integer number of polygons encoded in the mesh primitive.",
+      "minimum": 1
+    },
+    "indicesOffsets": {
+      "$ref": "glTFid.schema.json",
+      "description": "Index of an accessor containing one integer offset per polygon in the primitive, indicating the first index of the first triangle associated with the polygon."
+    },
+    "loopIndices": {
+      "$ref": "glTFid.schema.json",
+      "description": "Index of an accessor containing indices satisfying all requirements associated with primitive.mode = 2 (“LINE_LOOP”). These indices refer to the same vertex attributes as the primitive’s triangle indices."
+    },
+    "loopIndicesOffsets": {
+      "$ref": "glTFid.schema.json",
+      "description": "Index of an accessor containing one integer offset per polygon in the primitive, indicating the first index of the first loop in the loopIndices accessor associated with that polygon."
+    }
+  },
+  "required": ["indicesOffsets", "loopIndices", "loopIndicesOffsets"]
+}
