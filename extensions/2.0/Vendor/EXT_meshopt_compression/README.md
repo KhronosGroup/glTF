@@ -304,7 +304,7 @@ When extra data is necessary to decode a triangle and it represents an index val
 ```
 0x7f => 0x7f
 0x81 0x04 => 0x201
-0xff 0xa0 0x05 => 0x1fd005
+0xff 0xa0 0x05 => 0x1507f
 ```
 
 Instead of using the raw index value, a zigzag-encoded 32-bit delta from `last` is used:
@@ -410,7 +410,7 @@ To specify the index delta, the varint-7 encoding scheme (also known as [unsigne
 ```
 0x7f => 0x7f
 0x81 0x04 => 0x201
-0xff 0xa0 0x05 => 0x1fd005
+0xff 0xa0 0x05 => 0x1507f
 ```
 
 When decoding the deltas, the 32-bit value is read using the varint-7 encoding. The least significant bit of the value indicates one of the baseline values; the remaining bits specify a zigzag-encoded signed delta and can be decoded as follows:
