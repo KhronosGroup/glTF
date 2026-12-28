@@ -48,20 +48,9 @@ Defines NURBS surfaces, to be referenced by faces in B-reps, as defined by `KHR_
 ```
 
 > [!NOTE]
-> See [`../samples/sample.gltf`](../samples/cube.gltf) for a more detailed example.
+> See [`../samples/cube.gltf`](../samples/cube.gltf) for a more detailed example.
 
 ### NURBS Surface Properties
-
-| **Name**                      | **Accessor Type** | **Component Type(s)**                                                      | **Description**                                                   |
-| ----------------------------- | ----------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `surfaceNurbsVertexCountU`    | `"SCALAR"`        | `5121` (UNSIGNED_BYTE)<br>`5123` (UNSIGNED_SHORT)<br>`5125` (UNSIGNED_INT) | Number of control vertices in dimension U, by NURBS surface.      |
-| `surfaceNurbsVertexCountV`    | `"SCALAR"`        | `5121` (UNSIGNED_BYTE)<br>`5123` (UNSIGNED_SHORT)<br>`5125` (UNSIGNED_INT) | Number of control vertices in dimension V, by NURBS surface.      |
-| `surfaceNurbsControlVertices` | `"VEC3"`          | `5131` (HALF)<br>`5126` (FLOAT)<br>`5130` (DOUBLE)                         | Control vertices for all NURBS surfaces.                          |
-| `surfaceNurbsOrderU`          | `"SCALAR"`        | `5121` (UNSIGNED_BYTE)<br>`5123` (UNSIGNED_SHORT)<br>`5125` (UNSIGNED_INT) | Order ($\text{Degree} + 1$) of surface in dimension U, by NURBS surface. |
-| `surfaceNurbsOrderV`          | `"SCALAR"`        | `5121` (UNSIGNED_BYTE)<br>`5123` (UNSIGNED_SHORT)<br>`5125` (UNSIGNED_INT) | Order ($\text{Degree} + 1$) of surface in dimension V, by NURBS surface. |
-| `surfaceNurbsKnotsU`          | `"SCALAR"`        | `5131` (HALF)<br>`5126` (FLOAT)<br>`5130` (DOUBLE)                         | Surface parameterization knot vector in dimension U.              |
-| `surfaceNurbsKnotsV`          | `"SCALAR"`        | `5131` (HALF)<br>`5126` (FLOAT)<br>`5130` (DOUBLE)                         | Surface parameterization knot vector in dimension V.              |
-| `surfaceNurbsWeights`         | `"SCALAR"`        | `5131` (HALF)<br>`5126` (FLOAT)<br>`5130` (DOUBLE)                         | Weight components, by NURBS surface control vertex.               |
 
 ### `surfaceNurbsControlVertices`
 
@@ -69,27 +58,27 @@ Control vertices for all NURBS surfaces.
 
 Vertices are packed in a row-major array of `surfaceNurbsVertexCountU` rows, each with `surfaceNurbsVertexCountV` points.
 
-- **Type:** `integer`
+- **Accessor Type:** `"VEC3"`
+- **Component Type(s):** `5131` (HALF), `5126` (FLOAT), or `5130` (DOUBLE)
 - **Required:** No
-- **Minimum:** $\geqslant 0$
 - **Count:** $\sum_{i=1}^{N_\text{surface}} \text{surfaceNurbsVertexCountU}_i \times \text{surfaceNurbsVertexCountV}_i$
 
 ### `surfaceNurbsVertexCountU`
 
 Number of control vertices in dimension U, by NURBS surface.
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE), `5123` (UNSIGNED_SHORT), or `5125` (UNSIGNED_INT)
 - **Required:** No
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{nurbsSurface}$
 
 ### `surfaceNurbsVertexCountV`
 
 Number of control vertices in dimension V, by NURBS surface.
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE), `5123` (UNSIGNED_SHORT), or `5125` (UNSIGNED_INT)
 - **Required:** No
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{nurbsSurface}$
 
 ### `surfaceNurbsOrderU`
@@ -100,9 +89,9 @@ Order is positive, and equals the degree of the evaluated polynomial basis plus 
 
 $$\text{surfaceNurbsOrderU}_i = \text{degree}_i + 1 \quad (\text{surfaceNurbsOrderU}_i > 0)$$
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE), `5123` (UNSIGNED_SHORT), or `5125` (UNSIGNED_INT)
 - **Required:** No
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{nurbsSurface}$
 
 ### `surfaceNurbsOrderV`
@@ -113,9 +102,9 @@ Order is positive, and equals the degree of the evaluated polynomial basis plus 
 
 $$\text{surfaceNurbsOrderV}_i = \text{degree}_i + 1 \quad (\text{surfaceNurbsOrderV}_i > 0)$$
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE), `5123` (UNSIGNED_SHORT), or `5125` (UNSIGNED_INT)
 - **Required:** No
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{nurbsSurface}$
 
 ### `surfaceNurbsKnotsU`
@@ -124,31 +113,31 @@ Surface parameterization knot vector in dimension U.
 
 For surface $i$, accessor contains $\text{surfaceNurbsOrderU}_i + \text{surfaceNurbsVertexCountU}_i$ entries. Entries **MUST** take on non-decreasing values. Knots are listed in multiplicity, e.g. $(0, 0, 1, 1)$.
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5131` (HALF), `5126` (FLOAT), or `5130` (DOUBLE)
 - **Required:** No
-- **Minimum:** $\geqslant 0$
 - **Count:** $\sum_{i=1}^{N_\text{surface}} \text{surfaceNurbsOrderU}_i + \text{surfaceNurbsVertexCountU}_i$
 
 ### `surfaceNurbsKnotsV`
 
 Surface parameterization knot vector in dimension V.
 
-For surface $i$, accessor contains $\text{surfaceNurbsOrderU}_i + \text{surfaceNurbsVertexCountU}_i$ entries. Entries **MUST** take on non-decreasing values. Knots are listed in multiplicity, e.g. $(0, 0, 1, 1)$.
+For surface $i$, accessor contains $\text{surfaceNurbsOrderV}_i + \text{surfaceNurbsVertexCountV}_i$ entries. Entries **MUST** take on non-decreasing values. Knots are listed in multiplicity, e.g. $(0, 0, 1, 1)$.
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5131` (HALF), `5126` (FLOAT), or `5130` (DOUBLE)
 - **Required:** No
-- **Minimum:** $\geqslant 0$
 - **Count:** $\sum_{i=1}^{N_\text{surface}} \text{surfaceNurbsOrderV}_i + \text{surfaceNurbsVertexCountV}_i$
 
 ### `surfaceNurbsWeights`
 
 Weight component, $w$, for each control vertex.
 
-Weights must be positive, $w \ge 0$. Points are not pre-weighted.
+Weights must be positive, $w \gt 0$. Points are not pre-weighted.
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5131` (HALF), `5126` (FLOAT), or `5130` (DOUBLE)
 - **Required:** No
-- **Minimum:** $\geqslant 0$
 - **Count:** $\sum_{i=1}^{N_\text{surface}} \text{surfaceNurbsVertexCountU}_i \times \text{surfaceNurbsVertexCountV}_i$
 
 ## Optional Dependency on `KHR_accessor_float16`
@@ -162,7 +151,7 @@ Accessors referenced by properties in `KHR_brep_surface_nurbs` may use component
 - 2. The `extensionsUsed` array includes `KHR_accessor_float16`.
 - 3. The asset meets at least one of these criteria:
   - The `extensionsRequired` array includes `KHR_accessor_float16`.
-  - The `extensionsRequired` array does not include `KHR_brep_curve_nurbs`.
+  - The `extensionsRequired` array does not include `KHR_brep_surface_nurbs`.
 
 ## Optional Dependency on `KHR_accessor_float64`
 
@@ -175,4 +164,4 @@ Accessors referenced by properties in `KHR_brep_surface_nurbs` may use component
 - 2. The `extensionsUsed` array includes `KHR_accessor_float64`.
 - 3. The asset meets at least one of these criteria:
   - The `extensionsRequired` array includes `KHR_accessor_float64`.
-  - The `extensionsRequired` array does not include `KHR_brep_curve_nurbs`.
+  - The `extensionsRequired` array does not include `KHR_brep_surface_nurbs`.

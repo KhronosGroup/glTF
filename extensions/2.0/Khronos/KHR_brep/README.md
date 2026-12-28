@@ -18,7 +18,7 @@ This extension has optional dependencies on `KHR_accessor_float16` and `KHR_acce
 
 Defines Boundary Representations ("B-reps") for use with glTF 2.0. B-reps describe solids as bounding surfaces, edges, and vertices with explicit topological relationships. B-reps are grouped into one or more BrepArrays, and each BrepArray may be instantiated at one or more nodes within a scene.
 
-Unlike mesh primitive modes defined by the core glTF specification, B-reps represent mathematically exact geometry, based on NURBS surfaces or analytic primitives.
+Unlike mesh primitive modes defined by the core glTF specification, B-reps represent mathematically exact geometry.
 
 BrepArrays are instantiated by nodes, and inherit the transform of the referencing node.
 
@@ -182,19 +182,25 @@ Vertices are topological entities representing points in 3D space. Vertices mark
 
 ### Surface
 
-Surfaces are continuous mappings from 2D parameter space $(u, v)$ to 3D space $(x, y, z)$. In a B-rep, surfaces provide the underlying geometry for faces. Common surface types include planes, cones, spheres, cylinders, tori, Bezier surfaces, and NURBS surfaces.
+Surfaces are continuous mappings from 2D parameter space $(u, v)$ to 3D space $(x, y, z)$. In a B-rep, surfaces provide the underlying geometry for faces.
 
 <!-- Source: OpenUSD Appendix A: BRep Glossary -->
 
 Surfaces are referenced abstractly by faces in `KHR_brep`, to be defined concretely by additional extensions.
 
+> [!NOTE]
+> Common surface types include planes, cones, spheres, cylinders, tori, Bezier surfaces, and NURBS surfaces.
+
 ### Curve
 
-Curves are geometric entities that map points on a closed interval of the real line into 3D space. In a B-rep, curves provide the underlying geometry for edges, with each edge referencing a specific bounded portion of a curve defined by parameter range. Common curve types include lines, circles, ellipses, and NURBS curves. The same curve may be shared by multiple edges that reference different parameter ranges.
+Curves are geometric entities that map points on a closed interval of the real line into 3D space. In a B-rep, curves provide the underlying geometry for edges, with each edge referencing a specific bounded portion of a curve defined by parameter range. The same curve may be shared by multiple edges that reference different parameter ranges.
 
 <!-- Source: OpenUSD Appendix A: BRep Glossary -->
 
 Curves are referenced abstractly by edges and wire edges in `KHR_brep`, to be defined concretely by additional extensions.
+
+> [!NOTE]
+> Common curve types include lines, circles, ellipses, and NURBS curves.
 
 ### UV Curve
 
@@ -232,7 +238,7 @@ BrepArrays are defined by adding an `extensions` property to the top-level glTF 
 ```
 
 > [!NOTE]
-> See [`../samples/sample.gltf`](../samples/cube.gltf) for a more detailed example.
+> See [`../samples/cube.gltf`](../samples/cube.gltf) for a more detailed example.
 
 ## Adding BrepArray Instances to Nodes
 
@@ -290,7 +296,6 @@ List of all BrepArrays available to be instantiated by nodes within a scene.
 
 - **Type:** `BrepArray[1–*]`
 - **Required:** ✓ Yes
-- **Minimum:** $\geqslant 0$
 
 ## Node Extension
 
@@ -310,43 +315,38 @@ Index of a single BrepArray, within the root `brepArrays` list, to be instantiat
 
 #### B-rep Properties
 
-| **Name**          | **Accessor Type** | **Component Type(s)**                              | **Required** | **Description**                                                                                                         |
-| ----------------- | ----------------- | -------------------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| `brepTolerance`   | `"SCALAR"`        | `5131` (HALF)<br>`5126` (FLOAT)<br>`5130` (DOUBLE) | ✓            | Maximum gap between topologically-adjacent objects and minimum distance between topologically-distinct points, by B-rep |
-| `brepExtent`      | `"VEC3"`          | `5131` (HALF)<br>`5126` (FLOAT)<br>`5130` (DOUBLE) | ✓            | Bounding box limits {min, max}, by B-rep.                                                                               |
-| `brepRegionCount` | `"SCALAR"`        | `5121` (UNSIGNED_BYTE)                             | ✓            | Number of regions, by B-rep.                                                                                            |
-
 `brepTolerance` and `brepRegionCount` each contain $N_\text{brep}$ elements, one per B-rep, where $N_\text{brep}$ is the number of B-reps in a BrepArray. `brepExtent` contains one minimum and one maximum extent `"VEC3"` element per B-rep, for a total of $2 * N_\text{brep}$ elements.
 
 #### `brepTolerance`
 
-- **Type:** `integer`
+Maximum gap between topologically-adjacent objects and minimum distance between topologically-distinct points, by B-rep.
+
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5131` (HALF), `5126` (FLOAT), or `5130` (DOUBLE)
 - **Required:** ✓ Yes
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{brep}$
 
 #### `brepExtent`
 
-- **Type:** `integer`
+Bounding box limits {min, max}, by B-rep.
+
+- **Accessor Type:** `"VEC3"`
+- **Component Type(s):** `5131` (HALF), `5126` (FLOAT), or `5130` (DOUBLE)
 - **Required:** ✓ Yes
-- **Minimum:** $\geqslant 0$
 - **Count:** $2 * N_\text{brep}$
 
 #### `brepRegionCount`
 
-- **Type:** `integer`
+Number of regions, by B-rep.
+
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE), `5123` (UNSIGNED_SHORT), or `5125` (UNSIGNED_INT)
 - **Required:** ✓ Yes
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{brep}$
 
 ### Regions
 
 #### Region Properties
-
-| **Name**           | **Accessor Type** | **Component Type(s)**                                                      | **Required** | **Description**                                                                                            |
-| ------------------ | ----------------- | -------------------------------------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------- |
-| `regionShellCount` | `"SCALAR"`        | `5121` (UNSIGNED_BYTE)<br>`5123` (UNSIGNED_SHORT)<br>`5125` (UNSIGNED_INT) | ✓            | Number of shells, by region. First shell in a region is its outer shell; those following are inner shells. |
-| `regionType`       | `"SCALAR"`        | `5121` (UNSIGNED_BYTE)                                                     | ✓            | `RegionType` (see [Enums](#enums)), by region.                                                             |
 
 `regionShellCount` and `regionType` each contain $N_\text{region}$ elements, one per region, where $N_\text{region} = \text{sum}(\text{brepRegionCount})$ is the number of regions in a BrepArray.
 
@@ -354,34 +354,27 @@ Index of a single BrepArray, within the root `brepArrays` list, to be instantiat
 
 Number of shells, by region. First shell in a region is its outer shell; those following are inner shells.
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE), `5123` (UNSIGNED_SHORT), or `5125` (UNSIGNED_INT)
 - **Required:** ✓ Yes
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{region}$
 
 #### `regionType`
 
 `RegionType` (see [Enums](#enums)), by region.
 
-If 0 (`RegionType.VOID`), the region's points are in the B-rep.
+If 0 (`RegionType.VOID`), the region's points are out of the B-rep.
 
-If 1 (`RegionType.SOLID`), the region's points are out of the B-rep.
+If 1 (`RegionType.SOLID`), the region's points are in the B-rep.
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE)
 - **Required:** ✓ Yes
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{region}$
 
 ### Shells
 
 #### Shell Properties
-
-| **Name**             | **Accessor Type** | **Component Type(s)**                                                      | **Required** | **Description**                                  |
-| -------------------- | ----------------- | -------------------------------------------------------------------------- | ------------ | ------------------------------------------------ |
-| `shellFaceuseCount`  | `"SCALAR"`        | `5121` (UNSIGNED_BYTE)<br>`5123` (UNSIGNED_SHORT)<br>`5125` (UNSIGNED_INT) |              | Number of face-uses, by shell.                   |
-| `shellWireEdgeCount` | `"SCALAR"`        | `5121` (UNSIGNED_BYTE)<br>`5123` (UNSIGNED_SHORT)<br>`5125` (UNSIGNED_INT) |              | Number of connected wire edges, by shell.        |
-| `shellPointType`     | `"SCALAR"`        | `5121` (UNSIGNED_BYTE)                                                     |              | `PointType` (see [Enums](#enums)), by shell.     |
-| `shellPointPosition` | `"VEC3"`          | `5131` (HALF)<br>`5126` (FLOAT)<br>`5130` (DOUBLE)                         |              | Vertex position in node local coordinate system. |
 
 `shellFaceuseCount`, `shellWireEdgeCount`, and `shellPointType` each contain $N_\text{shell}$ elements, one per shell, where $N_\text{shell} = sum(regionShellCount)$ is the number of shells in a BrepArray. `shellPointPosition` defines one `"VEC3"` element per non-zero value in `shellPointType`, one per shell having a shell vertex.
 
@@ -393,9 +386,9 @@ Number of face-uses, by shell.
 
 If face-use count is 0 for all shells, `shellFaceuseCount` **MUST** be undefined.
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE), `5123` (UNSIGNED_SHORT), or `5125` (UNSIGNED_INT)
 - **Required:** No
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{shell}$
 
 #### `shellWireEdgeCount`
@@ -404,22 +397,22 @@ Number of connected wire edges, by shell.
 
 If wire edge count is 0 for all shells, `shellWireEdgeCount` **MUST** be undefined.
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE), `5123` (UNSIGNED_SHORT), or `5125` (UNSIGNED_INT)
 - **Required:** No
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{shell}$
 
 #### `shellPointType`
 
-`PointType`, (see [Enums](#enums)), by shell.
+`PointType` (see [Enums](#enums)), by shell.
 
 If undefined, implicitly represents a zero-filled array (`PointType.NONE`).
 
 If shell point type is 0 (`PointType.NONE`) for all shells, `shellPointType` **MUST** be undefined.
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE)
 - **Required:** No
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{shell}$
 
 #### `shellPointPosition`
@@ -430,18 +423,13 @@ Defines one `"VEC3"` element per non-zero value in `shellPointType`, one per she
 
 If shell point type is 0 (`PointType.NONE`) for all shells, `shellPointPosition` **MUST** be undefined.
 
-- **Type:** `integer`
+- **Accessor Type:** `"VEC3"`
+- **Component Type(s):** `5131` (HALF), `5126` (FLOAT), or `5130` (DOUBLE)
 - **Required:** No
-- **Minimum:** $\geqslant 0$
 
 ### Face-uses
 
 #### Face-use Properties
-
-| **Name**             | **Accessor Type** | **Component Type(s)**                                                      | **Required** | **Description**                                          |
-| -------------------- | ----------------- | -------------------------------------------------------------------------- | ------------ | -------------------------------------------------------- |
-| `faceuseFaceIndex`   | `"SCALAR"`        | `5121` (UNSIGNED_BYTE)<br>`5123` (UNSIGNED_SHORT)<br>`5125` (UNSIGNED_INT) |              | Face index, by face-use.                                 |
-| `faceuseOrientation` | `"SCALAR"`        | `5121` (UNSIGNED_BYTE)                                                     |              | `FaceuseOrientation` (see [Enums](#enums)), by face-use. |
 
 `faceuseFaceIndex`, and `faceuseOrientation` each contain $N_\text{faceuse}$ elements, one per face-use, where $N_\text{faceuse} = \text{sum}(\text{shellFaceuseCount})$ is the number of face-uses in a BrepArray.
 
@@ -449,9 +437,9 @@ If shell point type is 0 (`PointType.NONE`) for all shells, `shellPointPosition`
 
 Face index, by face-use.
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE), `5123` (UNSIGNED_SHORT), or `5125` (UNSIGNED_INT)
 - **Required:** Conditional. Required if `shellFaceuseCount` is defined, otherwise **MUST** be undefined.
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{faceuse}$
 
 #### `faceuseOrientation`
@@ -462,21 +450,14 @@ The top and bottom of a face are identified by face-use orientation, where $face
 
 `FaceuseOrientation` (see [Enums](#enums)), by face-use.
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE)
 - **Required:** Conditional. Required if `shellFaceuseCount` is defined, otherwise **MUST** be undefined.
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{faceuse}$
 
 ### Faces
 
 #### Face Properties
-
-| **Name**          | **Accessor Type** | **Component Type(s)**                                                      | **Required** | **Description**                                                                           |
-| ----------------- | ----------------- | -------------------------------------------------------------------------- | ------------ | ----------------------------------------------------------------------------------------- |
-| `faceLoopCount`   | `"SCALAR"`        | `5121` (UNSIGNED_BYTE)<br>`5123` (UNSIGNED_SHORT)<br>`5125` (UNSIGNED_INT) |              | Number of loops, by face. First loop is the outer loop; subsequent loops are inner loops. |
-| `faceSurfaceType` | `"SCALAR"`        | `5121` (UNSIGNED_BYTE)                                                     |              | `SurfaceType` (see [Enums](#enums)), by face.                                             |
-| `faceTrimType`    | `"SCALAR"`        | `5121` (UNSIGNED_BYTE)                                                     |              | `TrimType` (see [Enums](#enums)), by face.                                                |
-| `faceRange`       | `"VEC2"`          | `5131` (HALF)<br>`5126` (FLOAT)<br>`5130` (DOUBLE)                         |              | Domain range corner points $(MinUV, MaxUV)$, by face.                                     |
 
 `faceLoopCount`, `faceSurfaceType`, and `faceTrimType` each contain $N_\text{face}$ elements, one per face, where $N_\text{face}$ is the number of faces in a BrepArray. `faceRange` contains one minimum and one maximum UV `"VEC2"` element per face, for a total of $2 * N_\text{face}$ elements.
 
@@ -488,9 +469,9 @@ If undefined, implicitly represents a 1-filled array.
 
 If `shellFaceuseCount` is undefined, `faceLoopCount` **MUST** be undefined.
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE), `5123` (UNSIGNED_SHORT), or `5125` (UNSIGNED_INT)
 - **Required:** No
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{face}$
 
 #### `faceSurfaceType`
@@ -501,9 +482,9 @@ If undefined, implicitly represents a zero-filled array (`SurfaceType.NURBS`).
 
 If `shellFaceuseCount` is undefined, `faceSurfaceType` **MUST** be undefined.
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE)
 - **Required:** No
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{face}$
 
 #### `faceTrimType`
@@ -514,9 +495,9 @@ If undefined, implicitly represents a zero-filled array (`TrimType.GENERAL`).
 
 If `shellFaceuseCount` is undefined, `faceTrimType` **MUST** be undefined.
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE)
 - **Required:** No
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{face}$
 
 #### `faceRange`
@@ -527,19 +508,14 @@ If undefined, implicitly represents a repeating sequence of $([0, 0], [1, 1])$ p
 
 If `shellFaceuseCount` is undefined, `faceRange` **MUST** be undefined.
 
-- **Type:** `integer`
+- **Accessor Type:** `"VEC2"`
+- **Component Type(s):** `5131` (HALF), `5126` (FLOAT), or `5130` (DOUBLE)
 - **Required:** No
-- **Minimum:** $\geqslant 0$
 - **Count:** $2 * N_\text{face}$
 
 ### Loops
 
 #### Loop Properties
-
-| **Name**           | **Accessor Type** | **Component Type(s)**                                                      | **Required** | **Description**                                                                                         |
-| ------------------ | ----------------- | -------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------- |
-| `loopEdgeuseCount` | `"SCALAR"`        | `5121` (UNSIGNED_BYTE)<br>`5123` (UNSIGNED_SHORT)<br>`5125` (UNSIGNED_INT) |              | Number of head-to-tail connected edge-uses, by loop.                                                    |
-| `loopVertexIndex`  | `"SCALAR"`        | `5121` (UNSIGNED_BYTE)<br>`5123` (UNSIGNED_SHORT)<br>`5125` (UNSIGNED_INT) |              | Vertex index, by loop, when a loop's edge-use count is zero; otherwise maximum value of component type. |
 
 `loopEdgeuseCount`, and `loopVertexIndex` each contain $N_\text{loop}$ elements, one per loop, where $N_\text{loop} = sum(faceLoopCount)$ is the number of loops in a BrepArray.
 
@@ -551,9 +527,9 @@ Number of head-to-tail connected edge-uses, by loop.
 
 If `shellFaceuseCount` is undefined, `loopEdgeuseCount` **MUST** be undefined.
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE), `5123` (UNSIGNED_SHORT), or `5125` (UNSIGNED_INT)
 - **Required:** Conditional. Required if `shellFaceuseCount` is defined, otherwise **MUST** be undefined.
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{loop}$
 
 #### `loopVertexIndex`
@@ -566,21 +542,14 @@ If all loops have non-zero edge-use counts, `loopVertexIndex` **MUST** be undefi
 
 If `shellFaceuseCount` is undefined, `loopVertexIndex` **MUST** be undefined.
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE), `5123` (UNSIGNED_SHORT), or `5125` (UNSIGNED_INT)
 - **Required:** No
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{loop}$
 
 ### Edge-uses
 
 #### Edge-use Properties
-
-| **Name**                        | **Accessor Type** | **Component Type(s)**                                                      | **Required** | **Description**                                                                                       |
-| ------------------------------- | ----------------- | -------------------------------------------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------- |
-| `edgeuseEdgeIndex`              | `"SCALAR"`        | `5121` (UNSIGNED_BYTE)<br>`5123` (UNSIGNED_SHORT)<br>`5125` (UNSIGNED_INT) |              | Edge index, by edge-use.                                                                              |
-| `edgeuseOrientation`            | `"SCALAR"`        | `5121` (UNSIGNED_BYTE)                                                     |              | `EdgeuseOrientation` (see [Enums](#enums)), by edge-use.                                              |
-| `edgeuseRadialEntryType`        | `"SCALAR"`        | `5121` (UNSIGNED_BYTE)                                                     |              | `RadialEntryType` (see [Enums](#enums)), by edge-use.                                                 |
-| `edgeuseNextRadialEdgeuseIndex` | `"SCALAR"`        | `5121` (UNSIGNED_BYTE)<br>`5123` (UNSIGNED_SHORT)<br>`5125` (UNSIGNED_INT) |              | Index of next radial edge-use in a right-hand rule traversal around the edge-use's edge, by edge-use. |
 
 `edgeuseEdgeIndex`, `edgeuseOrientation`, `edgeuseRadialEntryType`, and `edgeuseNextRadialEdgeuseIndex` each contain $N_\text{edgeuse}$ elements, one per edge-use, where $N_\text{edgeuse} = \text{sum}(\text{loopEdgeuseCount})$ is the number of edge-uses in a BrepArray.
 
@@ -590,9 +559,9 @@ Edge index, by edge-use.
 
 If `shellFaceuseCount` is undefined, `edgeuseEdgeIndex` **MUST** be undefined.
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE), `5123` (UNSIGNED_SHORT), or `5125` (UNSIGNED_INT)
 - **Required:** Conditional. Required if `shellFaceuseCount` is defined, otherwise **MUST** be undefined.
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{edgeuse}$
 
 #### `edgeuseOrientation`
@@ -603,9 +572,9 @@ Indicates whether the edge-use runs in the same direction as the edge's curve, o
 
 If `shellFaceuseCount` is undefined, `edgeuseOrientation` **MUST** be undefined.
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE)
 - **Required:** Conditional. Required if `shellFaceuseCount` is defined, otherwise **MUST** be undefined.
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{edgeuse}$
 
 #### `edgeuseRadialEntryType`
@@ -623,9 +592,9 @@ If `shellFaceuseCount` is undefined, `edgeuseRadialEntryType` **MUST** be undefi
 > [!NOTE]
 > TODO: Describe, non-normatively, how an implementation with a different edge-use representation would unpack this. E.g. "a right-hand rule traversal around this edge-use's edge orders the edge-face connections into a series of {face entry side, face exit side} pairs represented as a set of {entryEdgeuse, exitEdgeuse} pairs...".
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE)
 - **Required:** Conditional. Required if `shellFaceuseCount` is defined, otherwise **MUST** be undefined.
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{edgeuse}$
 
 #### `edgeuseNextRadialEdgeuseIndex`
@@ -636,20 +605,14 @@ Index of next radial edge-use in a right-hand rule traversal around the edge-use
 
 If `shellFaceuseCount` is undefined, `edgeuseNextRadialEdgeuseIndex` **MUST** be undefined.
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE), `5123` (UNSIGNED_SHORT), or `5125` (UNSIGNED_INT)
 - **Required:** Conditional. Required if `shellFaceuseCount` is defined, otherwise **MUST** be undefined.
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{edgeuse}$
 
 ### Edges
 
 #### Edge Properties
-
-| **Name**            | **Accessor Type** | **Component Type(s)**                                                      | **Required** | **Description**                                               |
-| ------------------- | ----------------- | -------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------- |
-| `edgeCurveType`     | `"SCALAR"`        | `5121` (UNSIGNED_BYTE)                                                     |              | `CurveType` (see [Enums](#enums)), by edge.                   |
-| `edgeRange`         | `"VEC2"`          | `5131` (HALF)<br>`5126` (FLOAT)<br>`5130` (DOUBLE)                         |              | Domain interval bounds $(ParamMin, ParamMax)$, by edge.       |
-| `edgeVertexIndices` | `"VEC2"`          | `5121` (UNSIGNED_BYTE)<br>`5123` (UNSIGNED_SHORT)<br>`5125` (UNSIGNED_INT) |              | Vertex indices $(StartVertexIndex, EndVertexIndex)$, by edge. |
 
 `edgeCurveType`, `edgeRange`, and `edgeVertexIndices` each contain $N_\text{edge}$ elements, one per edge, where $N_\text{edge}$ is the number of edges in a BrepArray.
 
@@ -661,9 +624,9 @@ If undefined, implicitly represents a zero-filled array (`CurveType.NURBS`).
 
 If `shellFaceuseCount` is undefined, `edgeCurveType` **MUST** be undefined.
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE)
 - **Required:** No
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{edge}$
 
 #### `edgeRange`
@@ -674,29 +637,23 @@ If undefined, implicitly represents a repeating sequence of `{0, 1}` pairs for e
 
 If `shellFaceuseCount` is undefined, `edgeRange` **MUST** be undefined.
 
-- **Type:** `integer`
+- **Accessor Type:** `"VEC2"`
+- **Component Type(s):** `5131` (HALF), `5126` (FLOAT), or `5130` (DOUBLE)
 - **Required:** No
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{edge}$
 
 #### `edgeVertexIndices`
 
 Vertex indices $(startIndex, endIndex)$, by edge.
 
-- **Type:** `integer`
+- **Accessor Type:** `"VEC2"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE), `5123` (UNSIGNED_SHORT), or `5125` (UNSIGNED_INT)
 - **Required:** Conditional. Required if `shellFaceuseCount` is defined, otherwise **MUST** be undefined.
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{edge}$
 
 ### WireEdges
 
 #### WireEdgeProperties
-
-| **Name**                | **Accessor Type** | **Component Type(s)**                                                      | **Required** | **Description**                                                    |
-| ----------------------- | ----------------- | -------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------ |
-| `wireEdgeCurveType`     | `"SCALAR"`        | `5121` (UNSIGNED_BYTE)                                                     |              | `CurveType` (see [Enums](#enums)), by wire edge.                   |
-| `wireEdgeRange`         | `"VEC2"`          | `5131` (HALF)<br>`5126` (FLOAT)<br>`5130` (DOUBLE)                         |              | Domain interval bounds $(ParamMin, ParamMax)$, by wire edge.       |
-| `wireEdgeVertexIndices` | `"VEC2"`          | `5121` (UNSIGNED_BYTE)<br>`5123` (UNSIGNED_SHORT)<br>`5125` (UNSIGNED_INT) |              | Vertex indices $(StartVertexIndex, EndVertexIndex)$, by wire edge. |
 
 `wireEdgeCurveType`, `wireEdgeRange`, and `wireEdgeVertexIndices` each contain $N_\text{wireEdge}$ elements, one per wire edge, where $N_\text{wireEdge} = \text{sum}(\text{shellWireEdgeCount})$ is the number of wire edges in a BrepArray.
 
@@ -708,9 +665,9 @@ If undefined, implicitly represents a zero-filled array (`CurveType.NURBS`).
 
 If `shellWireEdgeCount` is undefined, `wireEdgeCurveType` **MUST** be undefined.
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE)
 - **Required:** No
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{wireEdge}$
 
 #### `wireEdgeRange`
@@ -721,9 +678,9 @@ If undefined, implicitly represents a repeating sequence of $(0, 1)$ pairs for e
 
 If `shellWireEdgeCount` is undefined, `wireEdgeRange` **MUST** be undefined.
 
-- **Type:** `integer`
+- **Accessor Type:** `"VEC2"`
+- **Component Type(s):** `5131` (HALF), `5126` (FLOAT), or `5130` (DOUBLE)
 - **Required:** No
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{wireEdge}$
 
 #### `wireEdgeVertexIndices`
@@ -732,19 +689,14 @@ Vertex indices $(StartIndex, EndIndex)$, by wire edge.
 
 If `shellWireEdgeCount` is undefined, `wireEdgeVertexIndices` **MUST** be undefined.
 
-- **Type:** `integer`
+- **Accessor Type:** `"VEC2"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE), `5123` (UNSIGNED_SHORT), or `5125` (UNSIGNED_INT)
 - **Required:** Conditional. Required if `shellWireEdgeCount` is defined, otherwise **MUST** be undefined.
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{wireEdge}$
 
 ### Vertices
 
 #### Vertex Properties
-
-| **Name**              | **Accessor Type** | **Component Type(s)**                              | **Required** | **Description**                                  |
-| --------------------- | ----------------- | -------------------------------------------------- | ------------ | ------------------------------------------------ |
-| `vertexPointType`     | `"SCALAR"`        | `5121` (UNSIGNED_BYTE)                             |              | `PointType` (see [Enums](#enums)), by vertex.    |
-| `vertexPointPosition` | `"VEC3"`          | `5131` (HALF)<br>`5126` (FLOAT)<br>`5130` (DOUBLE) |              | Vertex position in node local coordinate system. |
 
 `vertexPointType`, and `vertexPointPosition` each contain $N_\text{vertex}$ elements, one per vertex, where $N_\text{vertex}$ is the number of vertices in a BrepArray.
 
@@ -756,18 +708,18 @@ Vertices are referenced, as indices, by edges (`edgeVertexIndices`), wire edges 
 
 If undefined, implicitly represents a one-filled array (`PointType.POINT`).
 
-- **Type:** `integer`
+- **Accessor Type:** `"SCALAR"`
+- **Component Type(s):** `5121` (UNSIGNED_BYTE)
 - **Required:** Conditional. Required if `shellFaceuseCount` or `shellWireEdgeCount` are defined, otherwise **MUST** be undefined.
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{vertex}$
 
 #### `vertexPointPosition`
 
 Vertex position in node local coordinate system.
 
-- **Type:** `integer`
+- **Accessor Type:** `"VEC3"`
+- **Component Type(s):** `5131` (HALF), `5126` (FLOAT), or `5130` (DOUBLE)
 - **Required:** Conditional. Required if `shellFaceuseCount` or `shellWireEdgeCount` are defined, otherwise **MUST** be undefined.
-- **Minimum:** $\geqslant 0$
 - **Count:** $N_\text{vertex}$
 
 ## Topology References and Traversal
@@ -898,7 +850,7 @@ for brepIndex in range(N_brep):
 
 Extension `KHR_accessor_float16` defines component type `5131` (HALF).
 
-Accessors referenced by properties in `KHR_brep_curve_nurbs` may use component type `5131`
+Accessors referenced by properties in `KHR_brep` may use component type `5131`
 (HALF) when meeting three conditions:
 
 - 1. `KHR_brep` schema allows component type `5131` for the referencing property.
@@ -911,7 +863,7 @@ Accessors referenced by properties in `KHR_brep_curve_nurbs` may use component t
 
 Extension `KHR_accessor_float64` defines component type `5130` (DOUBLE).
 
-Accessors referenced by properties in `KHR_brep_curve_nurbs` may use component type `5130`
+Accessors referenced by properties in `KHR_brep` may use component type `5130`
 (DOUBLE) when meeting three conditions:
 
 - 1. `KHR_brep` schema allows component type `5130` for the referencing property.
