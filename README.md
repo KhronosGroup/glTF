@@ -52,7 +52,7 @@ Please provide spec feedback by submitting [issues](https://github.com/KhronosGr
    * [100,000+ models](https://sketchfab.com/models?features=downloadable&sort_by=-likeCount) under Creative Commons license on Sketchfab (check license for individual models).
 * [Drag-and-drop validator](http://github.khronos.org/glTF-Validator/) for verifying correctness of existing glTF files.
 * [glTF Tutorial Series](https://github.com/KhronosGroup/glTF-Tutorials/blob/master/gltfTutorial/README.md)
-* Khronos glTF Sample Viewer with WebGL PBR shaders. ([source code](https://github.com/KhronosGroup/glTF-Sample-Viewer))
+* [Khronos glTF Sample Viewer ](https://github.com/KhronosGroup/glTF-Sample-Viewer) with WebGL PBR shaders.
 
 ### For artists
 
@@ -65,7 +65,7 @@ Please provide spec feedback by submitting [issues](https://github.com/KhronosGr
 
   - [Sketchfab](https://sketchfab.com/)
   - [PlayCanvas Viewer](https://playcanvas.com/viewer)
-  - BabylonJS Sandbox
+  - [BabylonJS Sandbox](https://sandbox.babylonjs.com/)
   - [Drag-and-drop viewer](https://gltf-viewer.donmccurdy.com/)
   - [glTF VSCode Extension](https://marketplace.visualstudio.com/items?itemName=cesium.gltf-vscode) 3D previews, glTF validation, conversion to/from GLB
 
