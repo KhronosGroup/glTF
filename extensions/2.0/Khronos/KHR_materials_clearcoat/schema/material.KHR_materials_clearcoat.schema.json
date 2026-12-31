@@ -14,7 +14,7 @@
             "gltf_detailedDescription": "The clearcoat layer intensity (aka opacity) of the material. A value of 0.0 means the material has no clearcoat layer enabled."
         },
         "clearcoatTexture": {
-            "allOf": [ { "$ref": "textureInfo.schema.json" } ],
+            "allOf": [ { "$ref": "material.textureInfo.schema.json" } ],
             "description": "The clearcoat layer intensity texture.",
             "gltf_detailedDescription": "The clearcoat layer intensity texture. These values are sampled from the R channel.  The values are linear.  Use value 1.0 if no texture is supplied."
         },
@@ -27,7 +27,7 @@
             "gltf_detailedDescription": "The clearcoat layer roughness of the material."
         },
         "clearcoatRoughnessTexture": {
-            "allOf": [ { "$ref": "textureInfo.schema.json" } ],
+            "allOf": [ { "$ref": "material.textureInfo.schema.json" } ],
             "description": "The clearcoat layer roughness texture.",
             "gltf_detailedDescription": "The clearcoat layer roughness texture. These values are sampled from the G channel.  The values are linear.  Use value 1.0 if no texture is supplied."
         },

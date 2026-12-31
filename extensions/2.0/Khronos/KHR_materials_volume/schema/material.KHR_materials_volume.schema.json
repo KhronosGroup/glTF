@@ -13,7 +13,7 @@
             "gltf_detailedDescription": "The thickness of the volume beneath the surface. The value is given in the coordinate space of the mesh. A value greater than 0 turns the mesh into a volume with a homogeneous medium, enabling refraction, absorption and subsurface scattering. The actual value may be ignored by renderers that are able to derive the thickness from the mesh (ray tracer)."
         },
         "thicknessTexture": {
-            "allOf": [ { "$ref": "textureInfo.schema.json" } ],
+            "allOf": [ { "$ref": "material.textureInfo.schema.json" } ],
             "description": "Texture that defines the thickness of the volume, stored in the G channel.",
             "gltf_detailedDescription": "A texture that defines the thickness of the volume, stored in the G channel. Will be multiplied by thicknessFactor."
         },
