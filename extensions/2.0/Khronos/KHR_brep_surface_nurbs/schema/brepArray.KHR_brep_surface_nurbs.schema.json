@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KHR_brep_surface_nurbs BrepArray Extension",
+  "type": "object",
+  "$ref": "glTFProperty.schema.json",
+  "properties": {
+    "surfaceNurbsControlVertices": {
+      "$ref": "glTFid.schema.json"
+    },
+    "surfaceNurbsVertexCountU": {
+      "$ref": "glTFid.schema.json"
+    },
+    "surfaceNurbsVertexCountV": {
+      "$ref": "glTFid.schema.json"
+    },
+    "surfaceNurbsOrderU": {
+      "$ref": "glTFid.schema.json"
+    },
+    "surfaceNurbsOrderV": {
+      "$ref": "glTFid.schema.json"
+    },
+    "surfaceNurbsKnotsU": {
+      "$ref": "glTFid.schema.json"
+    },
+    "surfaceNurbsKnotsV": {
+      "$ref": "glTFid.schema.json"
+    },
+    "surfaceNurbsWeights": {
+      "$ref": "glTFid.schema.json"
+    }
+  }
+}
